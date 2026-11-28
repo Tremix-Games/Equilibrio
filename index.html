@@ -122,6 +122,17 @@
   .vs-lado.der { align-items: flex-end; text-align: right; }
   .vs-lado.act { border-color: var(--accent); background: rgba(12,17,27,0.8); }
   .vs-n { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs-t { font-size: 11px; font-weight: 600; color: var(--accent); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk-t { display: block; font-size: 11px; font-weight: 600; color: var(--accent); line-height: 1.1; }
+  .vs-t:empty { display: none; }
+  .vs-stat { font-size: 16px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.5; }
+  .vs-stat b { color: var(--accent); }
+  .tit-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(12,17,27,0.55); border: 2px solid transparent; font-weight: 700; color: var(--ink); }
+  .tit-fila small { display: block; font-weight: 600; font-size: 12px; opacity: .7; }
+  .tit-fila.eq { border-color: var(--accent); }
+  .tit-fila.bloq { opacity: .5; }
+  .tit-fila button { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+  .tit-lista { display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); max-height: 46vh; overflow-y: auto; }
   .vs-v { font-size: 18px; letter-spacing: 3px; color: #ff5a6e; line-height: 1; }
   .vs-h { font-size: 22px; font-weight: 800; color: var(--ink); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
   .modo-sub { display: block; font-size: 12px; font-weight: 600; opacity: 0.75; letter-spacing: 0.04em; margin-top: 2px; }
@@ -548,8 +559,8 @@
   </div>
 
   <div class="vs-hud" id="vsHud" hidden>
-    <div class="vs-lado" id="vsYo"><span class="vs-n" id="vsYoN">Vos</span><span class="vs-v" id="vsYoV"></span><b class="vs-h" id="vsYoH">0,0 m</b></div>
-    <div class="vs-lado der" id="vsEl"><span class="vs-n" id="vsElN">Rival</span><span class="vs-v" id="vsElV"></span><b class="vs-h" id="vsElH">0,0 m</b></div>
+    <div class="vs-lado" id="vsYo"><span class="vs-n" id="vsYoN">Vos</span><span class="vs-t" id="vsYoT"></span><span class="vs-v" id="vsYoV"></span><b class="vs-h" id="vsYoH">0,0 m</b></div>
+    <div class="vs-lado der" id="vsEl"><span class="vs-n" id="vsElN">Rival</span><span class="vs-t" id="vsElT"></span><span class="vs-v" id="vsElV"></span><b class="vs-h" id="vsElH">0,0 m</b></div>
   </div>
   <button class="btn-vs-salir" id="btnVsSalir">Abandonar</button>
   <div class="pista" id="pista" hidden>Tocá para soltar</div>
@@ -693,8 +704,17 @@
     <div class="menu-col">
       <button class="btn" id="btnCasual" data-foco>Casual<span class="modo-sub">Tu torre, tu récord</span></button>
       <button class="btn modo-vs" id="btn1v1">1v1<span class="modo-sub">Torres por turnos · 3 vidas</span></button>
+      <div class="vs-stat" id="vsStat"></div>
+      <button class="btn-sec" id="btnTitulos">Títulos</button>
       <button class="btn-sec" id="btnModoVolver">Volver</button>
     </div>
+  </div>
+
+  <div class="overlay" id="titulos" hidden>
+    <div class="cab"><h2 class="titulo"><em>Títulos</em> 1v1</h2><div class="franja" aria-hidden="true"></div></div>
+    <p class="sub" id="titResumen"></p>
+    <div class="tit-lista" id="titLista"></div>
+    <div class="menu-col"><button class="btn-sec" id="btnTitVolver" data-foco>Volver</button></div>
   </div>
 
   <div class="overlay" id="buscando" hidden>
@@ -708,6 +728,7 @@
   <div class="overlay" id="vsfin" hidden>
     <div class="cab"><h2 class="titulo" id="vsFinTit">¡Ganaste!</h2><div class="franja" aria-hidden="true"></div></div>
     <div class="tarjeta"><span class="etiqueta" id="vsFinSub">Partida terminada</span><div class="pausa-alt" id="vsFinDet">♥♥♥ – ♡♡♡</div></div>
+    <p class="sub" id="vsFinPremio"></p>
     <div class="menu-col">
       <button class="btn" id="btnVsOtra" data-foco>Jugar otra vez</button>
       <button class="btn-sec" id="btnVsMenu">Salir al menú</button>
@@ -3299,7 +3320,7 @@
     if (tutoActivo) fase = -1.5;   // la grúa arranca desde un costado y pasa por el medio
     ajusteMusica();
   }
-  var vistas = { modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
+  var vistas = { titulos: document.getElementById("titulos"), modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
   var volverT = "menu";
   var volverA = "menu";
   function mostrar(n) {
@@ -3336,7 +3357,7 @@
     setTrack("menu"); audio();
     ajusteMusica();
   }
-  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); if (window.VS1 && VS1.disponible() && tutoHecho) mostrar("modo"); else comenzar(); });
+  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); if (window.VS1 && VS1.disponible() && tutoHecho) { VS1.stat(); mostrar("modo"); } else comenzar(); });
   btnOtra.addEventListener("click", function (e) { e.stopPropagation(); comenzar(); });
   elStage.addEventListener("pointerdown", function (e) {
     if (e.target.closest && (e.target.closest("button") || e.target.closest("#habs"))) return;
@@ -3466,6 +3487,8 @@
         r.mm = Math.max(ta.mm | 0, tb.mm | 0);
         r.n = r.n || {}; for (k in (tb.n || {})) r.n[k] = Math.max(r.n[k] | 0, tb.n[k] | 0);
         r.c = r.c || { own: {}, eq: {} }; r.c.own = r.c.own || {}; for (k in ((tb.c || {}).own || {})) if (tb.c.own[k]) r.c.own[k] = tb.c.own[k];
+        var va = ta.vs || {}, vb = tb.vs || {};
+        if (ta.vs || tb.vs) { r.vs = copia(va); r.vs.w = Math.max(va.w | 0, vb.w | 0); r.vs.l = Math.max(va.l | 0, vb.l | 0); }
         out.tienda = JSON.stringify(r);
       }
       var ml = pj(L.misiones), mc = pj(C.misiones);
@@ -3558,6 +3581,13 @@
       });
     }
     // Se manda cada partida que supera tu mejor del día, con piezas y segundos jugados: el servidor descarta lo imposible.
+    var titSub = null;
+    function subirTitulo(forzar) {   // el título equipado viaja al ranking (si ya hay fila de puntaje)
+      if (!sb) return Promise.resolve();
+      var t = window.__tituloEq ? window.__tituloEq() : "";
+      if (!forzar && t === titSub) return Promise.resolve();
+      return rpc("set_titulo", { p_uid: uid(), p_t: t }).then(function (r) { if (r.ok) titSub = t; }).catch(function () {});
+    }
     function enviar() {
       var pend = leerJ("equilibrio-rk-pend"), n = nombre();
       if (!base || !n || !pend || enCurso) return Promise.resolve(false);
@@ -3569,6 +3599,7 @@
         .then(function (r) {
           enCurso = false;
           if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 429)) { ls("equilibrio-rk-pend", ""); }   // 4xx = rechazada: no reintentar
+          if (r.ok) subirTitulo(true);
           return r.ok;
         })
         .catch(function () { enCurso = false; return false; });
@@ -3590,11 +3621,13 @@
       p.textContent = i; nm.textContent = e.n; al.textContent = fmt(e.h) + " m"; al.style.fontStyle = "normal";
       if (e.mine) li.className = "yo";
       if (e.v) { var ck = document.createElement("i"); ck.textContent = "✓"; ck.title = "Cuenta de Google"; nm.appendChild(ck); }
+      if (e.t) { var tt = document.createElement("small"); tt.className = "rk-t"; tt.textContent = e.t; nm.appendChild(tt); }
       li.appendChild(p); li.appendChild(nm); li.appendChild(al); return li;
     }
     var TIT = { day: "de hoy", week: "de la semana", all: "del mundo" };
     function cargar() {
       var per = periodo, yo = uid(), elYo = document.getElementById("rkYo");
+      subirTitulo(false);
       rkEst.textContent = "Cargando…"; lista.innerHTML = ""; elYo.hidden = true;
       var pide = sb
         ? rpc("top_scores", { p_period: per, p_limit: 50, p_uid: uid() })
@@ -3602,7 +3635,7 @@
       return pide.then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
         if (per !== periodo) return;
         var arr = [], k;
-        if (sb) { (d || []).forEach(function (e) { if (e && e.h !== null && !isNaN(+e.h)) arr.push({ mine: !!e.mine, v: !!e.v, n: String(e.n || "?").slice(0, 14), h: +e.h }); }); }
+        if (sb) { (d || []).forEach(function (e) { if (e && e.h !== null && !isNaN(+e.h)) arr.push({ mine: !!e.mine, v: !!e.v, n: String(e.n || "?").slice(0, 14), h: +e.h, t: String(e.t || "").slice(0, 20) }); }); }
         else for (k in (d || {})) if (d[k] && typeof d[k].h === "number") arr.push({ mine: k === yo, n: String(d[k].n || "?").slice(0, 14), h: d[k].h });
         arr.sort(function (a, b) { return b.h - a.h; });
         var estoy = false;
@@ -3655,7 +3688,7 @@
         antes.then(function () { return enviar(); }).then(function () { cargar(); });
       });
     }
-    return { registrar: registrar, init: init, uid: uid, nombre: nombre };
+    return { registrar: registrar, init: init, uid: uid, nombre: nombre, cuenta: function () { return ses ? ses.id : uid(); }, titulo: function () { return subirTitulo(true); } };
   })();
   RANKAPI.init();
   clic(document.getElementById("btnVolverI"), function () { mostrar("menu"); });
@@ -3950,8 +3983,47 @@
     return true;
   }
 
+  function ident() { var u = "", c = ""; try { u = RANKAPI.uid(); c = RANKAPI.cuenta(); } catch (e) {} return { u: u, c: c }; }
+  function esYo(m) { var a = ident(); return !!((m.c && (m.c === a.c || m.c === a.u)) || (m.u && (m.u === a.u || m.u === a.c))); }   // mismo usuario / misma cuenta en otra compu
+  function sello(o) { var a = ident(); o.u = a.u; o.c = a.c; o.tt = vsTituloNom(); return o; }
   function miNombre() { var n = ""; try { n = window.RANKAPI && RANKAPI.nombre ? RANKAPI.nombre() : ""; } catch (e) {} return n || "Jugador"; }
   function corazones(n) { var s = "", i; for (i = 0; i < VS_VIDAS; i++) s += i < n ? "♥" : "♡"; return s; }
+  // ---- 1v1: estadísticas, monedas y títulos (viajan con la tienda, o sea con la cuenta) ----
+  var VS_TITULOS = [[1, "Novato"], [3, "Aprendiz"], [5, "Peón"], [10, "Capataz"], [20, "Maestro de obra"], [35, "Arquitecto"], [50, "Ingeniero"], [75, "Rascacielos"], [100, "Torre de hierro"], [200, "Leyenda"]];
+  var VS_TOPE_DIA = 400;
+  function vsSt() { if (!tienda.vs) tienda.vs = { w: 0, l: 0, t: -1, d: "", dm: 0 }; return tienda.vs; }
+  function vsTituloNom() { var t = vsSt().t; return t >= 0 && VS_TITULOS[t] && vsSt().w >= VS_TITULOS[t][0] ? VS_TITULOS[t][1] : ""; }
+  function vsHoy() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function vsRegistra(gano, vidasRest, limpia) {   // limpia = terminó por vidas (no por abandono)
+    var st = vsSt(), prem = 0, antes = st.w, nuevo = "", i;
+    if (limpia) { if (gano) st.w++; else st.l++; }
+    else if (!gano) st.l++;
+    var base = gano ? (limpia ? 50 + 10 * vidasRest : 10) : (limpia ? 10 : 0);
+    if (st.d !== vsHoy()) { st.d = vsHoy(); st.dm = 0; }
+    prem = Math.max(0, Math.min(base, VS_TOPE_DIA - st.dm)); st.dm += prem;
+    if (prem > 0) tienda.m += prem;
+    for (i = 0; i < VS_TITULOS.length; i++) if (antes < VS_TITULOS[i][0] && st.w >= VS_TITULOS[i][0]) { st.t = i; nuevo = VS_TITULOS[i][1]; }
+    guardarTienda(); actualizarMenuTxt(); if (nuevo && window.RANKAPI) RANKAPI.titulo();
+    return { prem: prem, tope: base > prem, nuevo: nuevo };
+  }
+  function vsStatTxt() {
+    var st = vsSt(), t = vsTituloNom();
+    document.getElementById("vsStat").innerHTML = "Victorias <b>" + st.w + "</b> · Derrotas <b>" + st.l + "</b>" + (t ? "<br>Título: <b>" + t + "</b>" : "");
+  }
+  function vsRenderTitulos() {
+    var st = vsSt(), h = "", i, ok, sig = null, eq = vsTituloNom();
+    for (i = 0; i < VS_TITULOS.length; i++) {
+      ok = st.w >= VS_TITULOS[i][0]; if (!ok && !sig) sig = VS_TITULOS[i];
+      h += '<div class="tit-fila' + (ok ? "" : " bloq") + (ok && st.t === i ? " eq" : "") + '"><span>' + VS_TITULOS[i][1] + '<small>' + VS_TITULOS[i][0] + (VS_TITULOS[i][0] === 1 ? " victoria" : " victorias") + '</small></span>' +
+        (ok ? '<button data-t="' + i + '">' + (st.t === i ? "Equipado" : "Equipar") + '</button>' : '<small>faltan ' + (VS_TITULOS[i][0] - st.w) + '</small>') + '</div>';
+    }
+    document.getElementById("titLista").innerHTML = h;
+    document.getElementById("titResumen").textContent = sig ? "Tenés " + st.w + " victorias. Próximo: " + sig[1] + " (" + sig[0] + ")" : "¡Tenés todos los títulos!";
+  }
+  document.getElementById("titLista").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
+    e.stopPropagation(); vsSt().t = +b.getAttribute("data-t"); guardarTienda(); vsRenderTitulos(); if (window.RANKAPI) RANKAPI.titulo();
+  });
   var LOBBY = "eq-lobby-v1";
   var bus = null;      // búsqueda en curso
   var pre = null;      // sala armada, esperando que ambos estén listos
@@ -3972,42 +4044,43 @@
       if (!lob || !lob.ok) { if (seg > 8) document.getElementById("busTxt").textContent = "Conectando… revisá tu conexión."; return; }
       if (bus.est === "busca") document.getElementById("busTxt").textContent = "Esperando a otro jugador…";
       if (bus.est === "invita" && Date.now() - bus.tInv > 4000) bus.est = "busca";
-      if (bus.est === "busca" && bus.n % 3 === 0) rtMsg(LOBBY, { t: "busco", id: bus.id, n: miNombre() });
+      if (bus.est === "busca" && bus.n % 3 === 0) rtMsg(LOBBY, sello({ t: "busco", id: bus.id, n: miNombre() }));
     }, 500);
   }
   function onLobby(m) {
-    if (!bus) return;
+    if (!bus || esYo(m)) return;
     if (m.t === "busco" && bus.est === "busca" && m.id !== bus.id && bus.id < m.id) {
       bus.est = "invita"; bus.tInv = Date.now(); bus.rival = m.id; bus.rn = m.n || "Rival";
       bus.sala = "s" + Math.random().toString(36).slice(2, 10); bus.seed = Math.floor(Math.random() * 1e9);
-      rtMsg(LOBBY, { t: "invita", a: bus.id, b: m.id, sala: bus.sala, seed: bus.seed, n: miNombre() });
+      rtMsg(LOBBY, sello({ t: "invita", a: bus.id, b: m.id, sala: bus.sala, seed: bus.seed, n: miNombre() }));
     } else if (m.t === "invita" && m.b === bus.id && bus.est === "busca") {
       bus.est = "acepta";
-      rtMsg(LOBBY, { t: "acepto", a: m.a, b: bus.id, sala: m.sala, n: miNombre() });
-      armarSala(bus.id, m.a, m.n || "Rival", m.sala, m.seed, false);
+      rtMsg(LOBBY, sello({ t: "acepto", a: m.a, b: bus.id, sala: m.sala, n: miNombre() }));
+      armarSala(bus.id, m.a, m.n || "Rival", m.sala, m.seed, false, m.tt);
     } else if (m.t === "acepto" && m.a === bus.id && bus.est === "invita" && m.sala === bus.sala) {
       bus.est = "acepta";
-      armarSala(bus.id, bus.rival, m.n || bus.rn, bus.sala, bus.seed, true);
+      armarSala(bus.id, bus.rival, m.n || bus.rn, bus.sala, bus.seed, true, m.tt);
     }
   }
-  function armarSala(yo, el, nom, sala, seed, host) {
+  function armarSala(yo, el, nom, sala, seed, host, tt) {
     clearInterval(bus.timer); bus = null; rtSalir(LOBBY);
     document.getElementById("busTxt").textContent = "¡Rival encontrado! Conectando…";
-    pre = { yo: yo, el: el, nom: nom, sala: "eq-sala-" + sala, seed: seed, host: host, enviados: 0, rx: false, t0: Date.now() };
+    pre = { yo: yo, el: el, nom: nom, tt: tt || "", sala: "eq-sala-" + sala, seed: seed, host: host, enviados: 0, rx: false, t0: Date.now() };
     rtCanal(pre.sala, onSala);
     pre.timer = setInterval(function () {
       if (!pre) return;
       if (Date.now() - pre.t0 > 10000) { vsCancelarTodo(); buscar(); return; }
       var c = RT.cans[pre.sala];
-      if (c && c.ok) { rtMsg(pre.sala, { t: "listo", id: pre.yo, n: miNombre() }); pre.enviados++; if (pre.rx && pre.enviados > 0) vsComenzar(); }
+      if (c && c.ok) { rtMsg(pre.sala, sello({ t: "listo", id: pre.yo, n: miNombre() })); pre.enviados++; if (pre.rx && pre.enviados > 0) vsComenzar(); }
     }, 600);
   }
   function onSala(m) {
     if (vs) { vsRecibe(m); return; }
     if (!pre || m.t !== "listo" || m.id !== pre.el) return;
-    pre.nom = m.n || pre.nom; pre.rx = true;
+    if (esYo(m)) { vsCancelarTodo(); buscar(); return; }
+    pre.nom = m.n || pre.nom; pre.tt = m.tt || pre.tt; pre.rx = true;
     var c = RT.cans[pre.sala];
-    if (c && c.ok) { rtMsg(pre.sala, { t: "listo", id: pre.yo, n: miNombre() }); pre.enviados++; vsComenzar(); }
+    if (c && c.ok) { rtMsg(pre.sala, sello({ t: "listo", id: pre.yo, n: miNombre() })); pre.enviados++; vsComenzar(); }
   }
   function vsCancelarTodo() {
     if (bus) { clearInterval(bus.timer); bus = null; }
@@ -4018,13 +4091,14 @@
   function vsComenzar() {
     if (!pre || vs) return;
     clearInterval(pre.timer);
-    vs = { yo: pre.yo, el: pre.el, nom: pre.nom, sala: pre.sala, seed: pre.seed, host: pre.host, ronda: 0, tn: 0, vidas: {}, lastRx: Date.now(), pasos: 0, rh: 0 };
+    vs = { yo: pre.yo, el: pre.el, nom: pre.nom, tt: pre.tt, sala: pre.sala, seed: pre.seed, host: pre.host, ronda: 0, tn: 0, vidas: {}, lastRx: Date.now(), pasos: 0, rh: 0 };
     vs.vidas[vs.yo] = VS_VIDAS; vs.vidas[vs.el] = VS_VIDAS;
     pre = null;
     vs.timer = setInterval(vsTick, 1000);
     PUB.juegoOn(); setTrack("m0"); audio();
     elStage.classList.add("vs"); elVsHud.hidden = false; elTuto.hidden = true; tutoActivo = false;
     btnPausa.hidden = true; document.getElementById("vsYoN").textContent = "Vos"; document.getElementById("vsElN").textContent = vs.nom;
+    document.getElementById("vsYoT").textContent = vsTituloNom(); document.getElementById("vsElT").textContent = vs.tt;
     ajusteMusica();
     vsNuevaRonda(0);
   }
@@ -4037,7 +4111,7 @@
     reiniciar();
     estado = "juego"; mostrar(null); elPista.hidden = true; elAviso.hidden = true;
     if (!miTurno) { vs.espera = { def: cur.def, s: sig, s2: sig2 }; cur = null; }
-    aviso(r === 0 ? "¡Rival: " + vs.nom + "!" : "Ronda " + (r + 1));
+    aviso(r === 0 ? "¡Rival: " + vs.nom + (vs.tt ? " · " + vs.tt : "") + "!" : "Ronda " + (r + 1));
   }
   function vsPuedeSpawn() { return vs.miTurno && !vs.solto && vs.pausa <= 0; }
   function vsSpawn() {
@@ -4171,12 +4245,14 @@
   function vsTermina(motivo) {
     if (!vs) return;
     var gano = motivo === "abandono" || motivo === "desconexion" ? true : vs.vidas[vs.yo] > 0;
+    var rec = vsRegistra(gano, Math.max(0, vs.vidas[vs.yo]), motivo === "vidas");
     var det = corazones(vs.vidas[vs.yo]) + "  –  " + corazones(vs.vidas[vs.el]), nom = vs.nom;
     vsLimpiar();
     estado = "menu"; PUB.juegoOff(); reiniciar();
     document.getElementById("vsFinTit").innerHTML = gano ? "¡<em>Ganaste</em>!" : "<em>Perdiste</em>";
     document.getElementById("vsFinSub").textContent = motivo === "abandono" ? nom + " abandonó la partida" : motivo === "desconexion" ? nom + " se desconectó" : gano ? "Le ganaste a " + nom : "Ganó " + nom;
     document.getElementById("vsFinDet").textContent = det;
+    document.getElementById("vsFinPremio").textContent = (rec.prem > 0 ? "+" + rec.prem + " monedas" : rec.tope ? "Llegaste al tope diario de monedas" : "") + (rec.nuevo ? " · ¡Nuevo título: " + rec.nuevo + "!" : "");
     mostrar("vsfin"); setTrack("menu"); ajusteMusica(); sfx.nuevo();
   }
   function vsLimpiar() {
@@ -4189,13 +4265,18 @@
     if (!vs) return;
     if (!window.confirm("¿Abandonar la partida? Perdés.")) return;
     rtMsg(vs.sala, { t: "salir", r: vs.ronda }); rtMsg(vs.sala, { t: "salir", r: vs.ronda });
+    vsRegistra(false, 0, false);
     vsLimpiar(); alMenu();
   }
-  window.VS1 = { disponible: function () { return !window.__PORTAL && !!rtUrl() && typeof WebSocket !== "undefined"; }, buscar: buscar };
+  window.__tituloEq = vsTituloNom;
+  window.VS1 = { disponible: function () { return !window.__PORTAL && !!rtUrl() && typeof WebSocket !== "undefined"; }, buscar: buscar, stat: vsStatTxt };
   clic(document.getElementById("btnCasual"), comenzar);
   clic(document.getElementById("btn1v1"), buscar);
+  vsStatTxt();
   clic(document.getElementById("btnModoVolver"), function () { mostrar("menu"); });
   clic(document.getElementById("btnBusCancel"), function () { vsCancelarTodo(); mostrar("menu"); });
+  clic(document.getElementById("btnTitulos"), function () { vsRenderTitulos(); mostrar("titulos"); });
+  clic(document.getElementById("btnTitVolver"), function () { vsStatTxt(); mostrar("modo"); });
   clic(document.getElementById("btnVsOtra"), buscar);
   clic(document.getElementById("btnVsMenu"), alMenu);
   clic(document.getElementById("btnVsSalir"), vsAbandonar);
