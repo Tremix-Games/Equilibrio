@@ -127,12 +127,13 @@
   .vs-t:empty { display: none; }
   .vs-stat { font-size: 16px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.5; }
   .vs-stat b { color: var(--accent); }
-  .tit-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(12,17,27,0.55); border: 2px solid transparent; font-weight: 700; color: var(--ink); }
-  .tit-fila small { display: block; font-weight: 600; font-size: 12px; opacity: .7; }
+  .tit-fila { flex: none; text-align: left; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(12,17,27,0.55); border: 2px solid transparent; font-weight: 700; color: var(--ink); }
+  .tit-fila > span { text-align: left; }
+  .tit-fila small { display: block; text-align: left; font-weight: 600; font-size: 12px; opacity: .7; }
   .tit-fila.eq { border-color: var(--accent); }
   .tit-fila.bloq { opacity: .5; }
-  .tit-fila button { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
-  .tit-lista { display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); max-height: 46vh; overflow-y: auto; }
+  .tit-fila button { flex: none; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+  .tit-lista { padding-right: 2px; display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); max-height: 46vh; overflow-y: auto; }
   .vs-v { font-size: 18px; letter-spacing: 3px; color: #ff5a6e; line-height: 1; }
   .vs-h { font-size: 22px; font-weight: 800; color: var(--ink); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
   .modo-sub { display: block; font-size: 12px; font-weight: 600; opacity: 0.75; letter-spacing: 0.04em; margin-top: 2px; }
@@ -4018,7 +4019,7 @@
         (ok ? '<button data-t="' + i + '">' + (st.t === i ? "Equipado" : "Equipar") + '</button>' : '<small>faltan ' + (VS_TITULOS[i][0] - st.w) + '</small>') + '</div>';
     }
     document.getElementById("titLista").innerHTML = h;
-    document.getElementById("titResumen").textContent = sig ? "Tenés " + st.w + " victorias. Próximo: " + sig[1] + " (" + sig[0] + ")" : "¡Tenés todos los títulos!";
+    document.getElementById("titResumen").textContent = sig ? "Tenés " + st.w + (st.w === 1 ? " victoria" : " victorias") + ". Próximo: " + sig[1] + " (" + sig[0] + ")" : "¡Tenés todos los títulos!";
   }
   document.getElementById("titLista").addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
