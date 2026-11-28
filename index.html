@@ -114,6 +114,25 @@
     background: linear-gradient(180deg, rgba(12,17,27,0.35), rgba(12,17,27,0.86));
     z-index: 5;
   }
+  /* ---- 1v1 ---- */
+  .stage.vs .hud > .hud-col:first-child, .stage.vs .hud > .hud-col.der, .stage.vs #btnPausa, .stage.vs #btnHabs, .stage.vs #habs { visibility: hidden; pointer-events: none; }
+  .stage.vs .hud .chips:nth-child(2) { display: none; }
+  .vs-hud { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; pointer-events: none; z-index: 3; }
+  .vs-lado { display: flex; flex-direction: column; gap: 2px; min-width: 96px; padding: 6px 10px; border-radius: 12px; background: rgba(12,17,27,0.55); border: 2px solid transparent; transition: border-color .2s, background .2s; }
+  .vs-lado.der { align-items: flex-end; text-align: right; }
+  .vs-lado.act { border-color: var(--accent); background: rgba(12,17,27,0.8); }
+  .vs-n { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs-v { font-size: 18px; letter-spacing: 3px; color: #ff5a6e; line-height: 1; }
+  .vs-h { font-size: 22px; font-weight: 800; color: var(--ink); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+  .modo-sub { display: block; font-size: 12px; font-weight: 600; opacity: 0.75; letter-spacing: 0.04em; margin-top: 2px; }
+  .vs-spin { display: flex; gap: 10px; margin: 6px 0; }
+  .vs-spin i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); animation: vsb 1s ease-in-out infinite; }
+  .vs-spin i:nth-child(2) { animation-delay: .15s; } .vs-spin i:nth-child(3) { animation-delay: .3s; }
+  @keyframes vsb { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-12px); opacity: 1; } }
+  .btn-vs-salir { position: absolute; left: 14px; bottom: 14px; z-index: 4; pointer-events: auto; font: inherit; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.25); background: rgba(12,17,27,0.7); color: var(--ink); cursor: pointer; }
+  .vs-hud[hidden] { display: none; }
+  .stage:not(.vs) .btn-vs-salir { display: none; }
+  .vs-tiempo { font-size: 22px; font-weight: 700; color: var(--ink); }
   .overlay[hidden] { display: none; }
   .titulo { font-family: var(--font-display); font-size: clamp(44px, 14vw, 64px); line-height: 0.92; margin: 0; letter-spacing: -0.01em; }
   .titulo em { font-style: normal; color: var(--accent); }
@@ -528,6 +547,11 @@
     </div>
   </div>
 
+  <div class="vs-hud" id="vsHud" hidden>
+    <div class="vs-lado" id="vsYo"><span class="vs-n" id="vsYoN">Vos</span><span class="vs-v" id="vsYoV"></span><b class="vs-h" id="vsYoH">0,0 m</b></div>
+    <div class="vs-lado der" id="vsEl"><span class="vs-n" id="vsElN">Rival</span><span class="vs-v" id="vsElV"></span><b class="vs-h" id="vsElH">0,0 m</b></div>
+  </div>
+  <button class="btn-vs-salir" id="btnVsSalir">Abandonar</button>
   <div class="pista" id="pista" hidden>Tocá para soltar</div>
   <div class="aviso" id="aviso" hidden></div>
   <div class="tuto" id="tuto" hidden>
@@ -661,6 +685,32 @@
       <button class="btn" id="btnReanudar" data-foco>Continuar</button>
       <button class="btn-sec" id="btnAjustesPausa">Ajustes</button>
       <button class="btn-sec" id="btnSalir">Salir al menú</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="modo" hidden>
+    <div class="cab"><h2 class="titulo">Elegí <em>modo</em></h2><div class="franja" aria-hidden="true"></div></div>
+    <div class="menu-col">
+      <button class="btn" id="btnCasual" data-foco>Casual<span class="modo-sub">Tu torre, tu récord</span></button>
+      <button class="btn modo-vs" id="btn1v1">1v1<span class="modo-sub">Torres por turnos · 3 vidas</span></button>
+      <button class="btn-sec" id="btnModoVolver">Volver</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="buscando" hidden>
+    <div class="cab"><h2 class="titulo">Buscando <em>jugadores</em></h2><div class="franja" aria-hidden="true"></div></div>
+    <div class="vs-spin" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="sub" id="busTxt">Esperando a otro jugador…</p>
+    <div class="vs-tiempo" id="busTiempo">0 s</div>
+    <div class="menu-col"><button class="btn-sec" id="btnBusCancel" data-foco>Cancelar</button></div>
+  </div>
+
+  <div class="overlay" id="vsfin" hidden>
+    <div class="cab"><h2 class="titulo" id="vsFinTit">¡Ganaste!</h2><div class="franja" aria-hidden="true"></div></div>
+    <div class="tarjeta"><span class="etiqueta" id="vsFinSub">Partida terminada</span><div class="pausa-alt" id="vsFinDet">♥♥♥ – ♡♡♡</div></div>
+    <div class="menu-col">
+      <button class="btn" id="btnVsOtra" data-foco>Jugar otra vez</button>
+      <button class="btn-sec" id="btnVsMenu">Salir al menú</button>
     </div>
   </div>
 
@@ -1231,7 +1281,8 @@
     return { m: 0, n: {}, c: { own: {}, eq: {} } };
   }
   function guardarTienda() { try { localStorage.setItem("equilibrio-tienda", JSON.stringify(tienda)); } catch (e) {} }
-  function nivel(id) { return tienda.n[id] || 0; }
+  var vs = null, azar = Math.random;   // vs: partida 1v1 en curso (sin mejoras ni habilidades)
+  function nivel(id) { return vs ? 0 : (tienda.n[id] || 0); }
   function bloqueada(m) { return !!m.req && (tienda.mm | 0) < m.req && !(tienda.n[m.id] > 0); }
   function cobrar() {
     var g = Math.round(puntaje * 10 + drops);
@@ -1949,7 +2000,7 @@
       if (p.mundo && p.mundo === mundoRun) pool.push(p);   // los del mundo actual salen un poco más
     });
     var p, n = 0;
-    do { p = pool[Math.floor(Math.random() * pool.length)]; n++; } while (((p.id === ultimaPieza && repetida >= 1) || (ultDif && DIF[p.id])) && n < 12);
+    do { p = pool[Math.floor(azar() * pool.length)]; n++; } while (((p.id === ultimaPieza && repetida >= 1) || (ultDif && DIF[p.id])) && n < 12);
     ultDif = !!DIF[p.id];
     if (p.id === ultimaPieza) repetida++; else { ultimaPieza = p.id; repetida = 0; }
     return p;
@@ -2042,6 +2093,7 @@
 
   function soltar() {
     if (estado !== "juego" || !cur) return;
+    if (vs && (!vs.miTurno || vs.solto || vs.pausa > 0)) return;
     var def = cur.def, ang = cur.ang || 0;
     if (tutoQuieto) { tutoQuieto = false; elTuto.classList.remove("ya"); }
     var x = hookX();
@@ -2061,6 +2113,7 @@
     cuerpos.push(b);
     if (cur.pega) misEv("hab", 1);
     cur = null; drops++; tSpawn = 0.75; misEv("piezas", 1);
+    if (vs) vsSoltado();
     sfx.soltar();
     if (drops >= temblorProx && temblorAviso <= 0 && temblorT <= 0) { temblorAviso = 1.3 + 0.3 * nivel("temblor"); sfx.temblor(); }
     elPista.hidden = true;
@@ -2077,7 +2130,7 @@
     if (resetMundoT > 0) { resetMundoT -= dt; if (resetMundoT <= 0) nuevaPlataforma(); }
 
     // grúa
-    if (tutoQuieto) hookVx = 0;     // tutorial: la grúa espera a que el jugador toque
+    if (tutoQuieto || (vs && !vs.miTurno)) hookVx = 0;     // tutorial / turno del rival: la grúa espera a que el jugador toque
     else {
       var vel = velocidadGrua();
       var prev = amplitudGrua() * Math.sin(fase), f0 = fase;
@@ -2087,7 +2140,7 @@
     }
 
     // viento: crece con la altura
-    var fuerza = VIENTO ? clamp((alturaM - 6) / 30, 0, 1) * (1 - 0.08 * nivel("viento")) : 0;
+    var fuerza = (VIENTO && !vs) ? clamp((alturaM - 6) / 30, 0, 1) * (1 - 0.08 * nivel("viento")) : 0;
     vientoFase += dt * 0.35;
     var onda = Math.sin(vientoFase) * 0.8 + Math.sin(vientoFase * 2.3 + 1) * 0.2;
     vientoVal = onda * fuerza;                    // -1..1
@@ -2155,7 +2208,7 @@
       var h = baseAlt - topEstable / PX_POR_M, subio = h > altAct + 0.001;
       if (h > puntaje) { puntaje = h; misEv("alt", h); }
       if (Math.abs(h - altAct) > 0.001) { altAct = h; actualizarHUD(false, subio); }
-      revisarMundo(h);
+      if (!vs) revisarMundo(h);
     }
     camObj = Math.min(-TORRE_PANTALLA, topEstable - TORRE_PANTALLA);
     camTop += (camObj - camTop) * 0.045;
@@ -2163,8 +2216,9 @@
     // caída
     if (estado === "juego") {
       for (var m = cuerpos.length - 1; m >= 0; m--) {
-        if (vidas <= 0 && objetivo === 1 && cuerpos[m].bounds.min.y > 14 && cuerpos[m].velocity.y > 0.5) iniciarLento();
+        if (!vs && vidas <= 0 && objetivo === 1 && cuerpos[m].bounds.min.y > 14 && cuerpos[m].velocity.y > 0.5) iniciarLento();
         if (cuerpos[m].bounds.min.y > 70) {
+          if (vs) { vsCaida(); break; }
           if (vidas > 0) {
             vidas--; quitarPegas(cuerpos[m]); Composite.remove(engine.world, cuerpos[m]); cuerpos.splice(m, 1);
             actualizarVidas(); aviso("¡Perdiste una vida!"); sfx.nuevo();
@@ -2174,9 +2228,10 @@
     }
 
     // próxima pieza
-    if (estado === "juego" && !cur) {
+    if (vs) vsPaso(dt, todas);
+    if (estado === "juego" && !cur && (!vs || vsPuedeSpawn())) {
       tSpawn -= dt;
-      if (tSpawn <= 0) { pasarSiguiente(); sfx.nuevo(); }
+      if (tSpawn <= 0) { if (vs) vsSpawn(); else pasarSiguiente(); sfx.nuevo(); }
     }
     if (estado === "cayendo") {
       tCaida -= dt;
@@ -2237,7 +2292,7 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    var alturaM = baseAlt + Math.max(0, -camTop - TORRE_PANTALLA) / PX_POR_M;
+    var alturaM = vs ? 0 : baseAlt + Math.max(0, -camTop - TORRE_PANTALLA) / PX_POR_M;
     var w = pesosMundo(alturaM), g = ctx.createLinearGradient(0, 0, 0, H), c0 = [0, 0, 0], c1 = [0, 0, 0], k;
     for (k = 0; k < MUNDOS.length; k++) for (var q = 0; q < 3; q++) { c0[q] += w[k] * MUNDOS[k].top[q]; c1[q] += w[k] * MUNDOS[k].bot[q]; }
     g.addColorStop(0, rgbA(c0)); g.addColorStop(1, rgbA(c1));
@@ -2282,6 +2337,14 @@
 
     // piezas
     for (var i = 0; i < cuerpos.length; i++) dibujarCuerpo(cuerpos[i]);
+    if (window.__hb) {   // solo para pruebas: contorno físico real (rojo)
+      ctx.save(); ctx.strokeStyle = "#ff1744"; ctx.lineWidth = 1.2;
+      for (var hi = 0; hi < cuerpos.length; hi++) {
+        var hp = cuerpos[hi].parts.length > 1 ? cuerpos[hi].parts.slice(1) : [cuerpos[hi]];
+        for (var hj = 0; hj < hp.length; hj++) { var hv = hp[hj].vertices; ctx.beginPath(); ctx.moveTo(hv[0].x, hv[0].y); for (var hk = 1; hk < hv.length; hk++) ctx.lineTo(hv[hk].x, hv[hk].y); ctx.closePath(); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
     if (cur && nivel("guia") > 0) dibujarSombra();
     dibujarBrillos(brillosM);
     ctx.restore();
@@ -2342,7 +2405,7 @@
       ctx.fillStyle = "#cfd6e4"; ctx.fillRect(hx2 - 5, RIEL_Y + 32, 10, 6);
     }
     dibujarBrillos(brillosP);
-    if (estado !== "menu" && !tutoActivo && miniOn) dibujarMini();
+    if (estado !== "menu" && !tutoActivo && miniOn && !vs) dibujarMini();
   }
 
   // Mini-torre: muestra la torre del mundo actual, desde su plataforma hasta la altura del mundo siguiente
@@ -2758,8 +2821,9 @@
     else { ctx.moveTo(v[0].x, v[0].y); for (var i = 1; i < v.length; i++) ctx.lineTo(v[i].x, v[i].y); ctx.closePath(); }
     var sk = skin(def);
     if (sk.metal) oroPintar(b.position.x, b.position.y, def.w, def.h, b.id, sk.metal); else { ctx.fillStyle = sk.f; ctx.fill(); }
-    if (sk.g) { ctx.shadowColor = sk.s; ctx.shadowBlur = 10; }
-    ctx.lineWidth = 2; ctx.strokeStyle = sk.s; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.strokeStyle = sk.s; ctx.lineJoin = "round";
+    if (sk.g) { ctx.shadowColor = sk.s; ctx.shadowBlur = 10; ctx.lineWidth = 2; ctx.stroke(); }
+    else { ctx.save(); ctx.clip(); ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }   // contorno hacia adentro: el borde visible coincide con la hitbox
     ctx.shadowBlur = 0;
     decorar(def, b.position.x, b.position.y, b.angle, true);
     if (sk.metal) {
@@ -3210,7 +3274,7 @@
     actualizarHabs();
     actualizarTuto();
     actualizarMonedas();
-    dibujar();
+    if (vs) vsDibujar(); else dibujar();
   }
 
   // ---------- Entrada ----------
@@ -3235,7 +3299,7 @@
     if (tutoActivo) fase = -1.5;   // la grúa arranca desde un costado y pasa por el medio
     ajusteMusica();
   }
-  var vistas = { oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
+  var vistas = { modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
   var volverT = "menu";
   var volverA = "menu";
   function mostrar(n) {
@@ -3246,7 +3310,7 @@
     }
   }
   function pausar() {
-    if (estado !== "juego") return;
+    if (estado !== "juego" || vs) return;
     estado = "pausa"; PUB.juegoOff();
     elPausaAlt.textContent = fmt(altAct) + " m";
     mostrar("pausa");
@@ -3272,7 +3336,7 @@
     setTrack("menu"); audio();
     ajusteMusica();
   }
-  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); comenzar(); });
+  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); if (window.VS1 && VS1.disponible() && tutoHecho) mostrar("modo"); else comenzar(); });
   btnOtra.addEventListener("click", function (e) { e.stopPropagation(); comenzar(); });
   elStage.addEventListener("pointerdown", function (e) {
     if (e.target.closest && (e.target.closest("button") || e.target.closest("#habs"))) return;
@@ -3591,7 +3655,7 @@
         antes.then(function () { return enviar(); }).then(function () { cargar(); });
       });
     }
-    return { registrar: registrar, init: init };
+    return { registrar: registrar, init: init, uid: uid, nombre: nombre };
   })();
   RANKAPI.init();
   clic(document.getElementById("btnVolverI"), function () { mostrar("menu"); });
@@ -3803,11 +3867,340 @@
 
   window.__eqAlt = function (m) { topEstable = -m * PX_POR_M; camTop = -TORRE_PANTALLA - m * PX_POR_M; puntaje = m; altAct = m; revisarMundo(m); };
   window.__eqTam = function (k) { if (cur) cur.def = escalarDef(cur.def.orig || cur.def, k); };
+  window.__eqHB = function (pag, k) {   // solo pruebas: muestra 9 piezas por página con su contorno físico
+    window.__hb = true; var i, d, b, ini = (pag || 0) * 9;
+    for (i = ini; i < Math.min(PIEZAS.length, ini + 9); i++) {
+      d = k && k !== 1 ? escalarDef(PIEZAS[i], k) : PIEZAS[i];
+      b = crearCuerpo(d, 75 + ((i - ini) % 3) * 140, camTop + 190 + Math.floor((i - ini) / 3) * 105);
+      Body.setStatic(b, true); Composite.add(engine.world, b); cuerpos.push(b);
+    }
+  };
+  window.__eqPen = function () {   // solo pruebas: penetración entre cuerpos que se tocan
+    var r = [], i, j, c;
+    for (i = 0; i < cuerpos.length; i++) for (j = i + 1; j < cuerpos.length; j++) {
+      c = Matter.Collision.collides(cuerpos[i], cuerpos[j]);
+      if (c && c.collided) r.push([cuerpos[i].plugin.def.id, cuerpos[j].plugin.def.id, +c.depth.toFixed(2)]);
+    }
+    return r;
+  };
   window.__eqAng = function (g) { if (cur) cur.ang = g * Math.PI / 180; };
   window.__eqPega = function (v) { if (cur) cur.pega = v !== false; };
   window.__eqPieza = function (id) { for (var i = 0; i < PIEZAS.length; i++) if (PIEZAS[i].id === id && cur) { cur.def = PIEZAS[i]; cur.ang = 0; } };
   window.__eqFase = function (f) { fase = f; };
   window.__eqSoltarEn = function (x) { fase = Math.asin(clamp((x - BASE_X) / amplitudGrua(), -1, 1)); hookVx = 0; soltar(); };
+  // ======================= Modo 1v1 (Supabase Realtime: broadcast) =======================
+  var VS_VIDAS = 3;
+  var PID = {}; PIEZAS.forEach(function (p) { PID[p.id] = p; });
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var elVsHud = document.getElementById("vsHud");
+  var RT = { ws: null, ref: 0, cans: {}, hb: 0 };
+  function rtUrl() {
+    var c = window.EQ_RANK || {};
+    if (!c.supabaseUrl || !c.supabaseKey) return "";
+    return String(c.supabaseUrl).replace(/\/+$/, "").replace(/^http/, "ws") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(c.supabaseKey) + "&vsn=1.0.0";
+  }
+  function rtRaw(o) { if (RT.ws && RT.ws.readyState === 1) { try { RT.ws.send(JSON.stringify(o)); } catch (e) {} } }
+  function rtJoin(c) {
+    c.ok = false; c.ref = String(++RT.ref);
+    rtRaw({ topic: "realtime:" + c.nombre, event: "phx_join", payload: { config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false } }, ref: c.ref, join_ref: c.ref });
+  }
+  function rtAbrir() {
+    if (RT.ws && RT.ws.readyState <= 1) return;
+    var u = rtUrl(); if (!u) return;
+    var ws;
+    try { ws = new WebSocket(u); } catch (e) { return; }
+    RT.ws = ws;
+    ws.onopen = function () {
+      for (var k in RT.cans) rtJoin(RT.cans[k]);
+      clearInterval(RT.hb);
+      RT.hb = setInterval(function () { rtRaw({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++RT.ref) }); }, 20000);
+    };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      var nom = m.topic && m.topic.indexOf("realtime:") === 0 ? m.topic.slice(9) : null, c = nom && RT.cans[nom];
+      if (!c) return;
+      if (m.event === "phx_reply" && m.ref === c.ref) {
+        if (m.payload && m.payload.status === "ok") { c.ok = true; if (c.onOk) c.onOk(); }
+        else if (c.onErr) c.onErr();
+      } else if (m.event === "broadcast" && m.payload && m.payload.event === "m") {
+        if (c.onMsg) c.onMsg(m.payload.payload || {});
+      } else if (m.event === "phx_error" || m.event === "phx_close") {
+        c.ok = false; setTimeout(function () { if (RT.cans[nom]) rtJoin(RT.cans[nom]); }, 1000);
+      }
+    };
+    ws.onclose = function () {
+      clearInterval(RT.hb); RT.ws = null;
+      for (var k in RT.cans) RT.cans[k].ok = false;
+      if (Object.keys(RT.cans).length) setTimeout(rtAbrir, 1200);
+    };
+  }
+  function rtCanal(nombre, onMsg, onOk, onErr) {
+    var c = RT.cans[nombre] = { nombre: nombre, onMsg: onMsg, onOk: onOk, onErr: onErr, ok: false };
+    if (RT.ws && RT.ws.readyState === 1) rtJoin(c); else rtAbrir();
+  }
+  function rtSalir(nombre) {
+    if (!RT.cans[nombre]) return;
+    rtRaw({ topic: "realtime:" + nombre, event: "phx_leave", payload: {}, ref: String(++RT.ref) });
+    delete RT.cans[nombre];
+    if (!Object.keys(RT.cans).length && RT.ws) { var w = RT.ws; RT.ws = null; clearInterval(RT.hb); w.onclose = null; try { w.close(); } catch (e) {} }
+  }
+  function rtMsg(nombre, obj) {
+    var c = RT.cans[nombre]; if (!c || !c.ok) return false;
+    rtRaw({ topic: "realtime:" + nombre, event: "broadcast", payload: { type: "broadcast", event: "m", payload: obj }, ref: String(++RT.ref) });
+    return true;
+  }
+
+  function miNombre() { var n = ""; try { n = window.RANKAPI && RANKAPI.nombre ? RANKAPI.nombre() : ""; } catch (e) {} return n || "Jugador"; }
+  function corazones(n) { var s = "", i; for (i = 0; i < VS_VIDAS; i++) s += i < n ? "♥" : "♡"; return s; }
+  var LOBBY = "eq-lobby-v1";
+  var bus = null;      // búsqueda en curso
+  var pre = null;      // sala armada, esperando que ambos estén listos
+
+  function buscar() {
+    vsCancelarTodo();
+    bus = { id: ((window.RANKAPI && RANKAPI.uid ? RANKAPI.uid() : "u") + "-" + Math.random().toString(36).slice(2, 6)), est: "busca", t0: Date.now(), n: 0 };
+    document.getElementById("busTxt").textContent = "Esperando a otro jugador…";
+    document.getElementById("busTiempo").textContent = "0 s";
+    mostrar("buscando"); audio();
+    rtCanal(LOBBY, onLobby);
+    bus.timer = setInterval(function () {
+      if (!bus) return;
+      bus.n++;
+      var seg = Math.round((Date.now() - bus.t0) / 1000);
+      document.getElementById("busTiempo").textContent = seg + " s";
+      var lob = RT.cans[LOBBY];
+      if (!lob || !lob.ok) { if (seg > 8) document.getElementById("busTxt").textContent = "Conectando… revisá tu conexión."; return; }
+      if (bus.est === "busca") document.getElementById("busTxt").textContent = "Esperando a otro jugador…";
+      if (bus.est === "invita" && Date.now() - bus.tInv > 4000) bus.est = "busca";
+      if (bus.est === "busca" && bus.n % 3 === 0) rtMsg(LOBBY, { t: "busco", id: bus.id, n: miNombre() });
+    }, 500);
+  }
+  function onLobby(m) {
+    if (!bus) return;
+    if (m.t === "busco" && bus.est === "busca" && m.id !== bus.id && bus.id < m.id) {
+      bus.est = "invita"; bus.tInv = Date.now(); bus.rival = m.id; bus.rn = m.n || "Rival";
+      bus.sala = "s" + Math.random().toString(36).slice(2, 10); bus.seed = Math.floor(Math.random() * 1e9);
+      rtMsg(LOBBY, { t: "invita", a: bus.id, b: m.id, sala: bus.sala, seed: bus.seed, n: miNombre() });
+    } else if (m.t === "invita" && m.b === bus.id && bus.est === "busca") {
+      bus.est = "acepta";
+      rtMsg(LOBBY, { t: "acepto", a: m.a, b: bus.id, sala: m.sala, n: miNombre() });
+      armarSala(bus.id, m.a, m.n || "Rival", m.sala, m.seed, false);
+    } else if (m.t === "acepto" && m.a === bus.id && bus.est === "invita" && m.sala === bus.sala) {
+      bus.est = "acepta";
+      armarSala(bus.id, bus.rival, m.n || bus.rn, bus.sala, bus.seed, true);
+    }
+  }
+  function armarSala(yo, el, nom, sala, seed, host) {
+    clearInterval(bus.timer); bus = null; rtSalir(LOBBY);
+    document.getElementById("busTxt").textContent = "¡Rival encontrado! Conectando…";
+    pre = { yo: yo, el: el, nom: nom, sala: "eq-sala-" + sala, seed: seed, host: host, enviados: 0, rx: false, t0: Date.now() };
+    rtCanal(pre.sala, onSala);
+    pre.timer = setInterval(function () {
+      if (!pre) return;
+      if (Date.now() - pre.t0 > 10000) { vsCancelarTodo(); buscar(); return; }
+      var c = RT.cans[pre.sala];
+      if (c && c.ok) { rtMsg(pre.sala, { t: "listo", id: pre.yo, n: miNombre() }); pre.enviados++; if (pre.rx && pre.enviados > 0) vsComenzar(); }
+    }, 600);
+  }
+  function onSala(m) {
+    if (vs) { vsRecibe(m); return; }
+    if (!pre || m.t !== "listo" || m.id !== pre.el) return;
+    pre.nom = m.n || pre.nom; pre.rx = true;
+    var c = RT.cans[pre.sala];
+    if (c && c.ok) { rtMsg(pre.sala, { t: "listo", id: pre.yo, n: miNombre() }); pre.enviados++; vsComenzar(); }
+  }
+  function vsCancelarTodo() {
+    if (bus) { clearInterval(bus.timer); bus = null; }
+    if (pre) { clearInterval(pre.timer); rtSalir(pre.sala); pre = null; }
+    rtSalir(LOBBY);
+  }
+
+  function vsComenzar() {
+    if (!pre || vs) return;
+    clearInterval(pre.timer);
+    vs = { yo: pre.yo, el: pre.el, nom: pre.nom, sala: pre.sala, seed: pre.seed, host: pre.host, ronda: 0, tn: 0, vidas: {}, lastRx: Date.now(), pasos: 0, rh: 0 };
+    vs.vidas[vs.yo] = VS_VIDAS; vs.vidas[vs.el] = VS_VIDAS;
+    pre = null;
+    vs.timer = setInterval(vsTick, 1000);
+    PUB.juegoOn(); setTrack("m0"); audio();
+    elStage.classList.add("vs"); elVsHud.hidden = false; elTuto.hidden = true; tutoActivo = false;
+    btnPausa.hidden = true; document.getElementById("vsYoN").textContent = "Vos"; document.getElementById("vsElN").textContent = vs.nom;
+    ajusteMusica();
+    vsNuevaRonda(0);
+  }
+  function vsNuevaRonda(r) {
+    vs.ronda = r; vs.tn = 0;
+    azar = mulberry(vs.seed + r * 7919);
+    var miTurno = ((r % 2) === 0) === vs.host;
+    vs.miTurno = miTurno; vs.solto = false; vs.pausa = 0; vs.tTurno = 0; vs.caidos = {}; vs.cayo = null; vs.pend = null; vs.pendCaida = null; vs.espera = null;
+    vs.rc = []; vs.rCam = -TORRE_PANTALLA; vs.rCamT = vs.rCam; vs.rCur = null; vs.rHx = BASE_X; vs.rHxT = BASE_X; vs.rh = 0;
+    reiniciar();
+    estado = "juego"; mostrar(null); elPista.hidden = true; elAviso.hidden = true;
+    if (!miTurno) { vs.espera = { def: cur.def, s: sig, s2: sig2 }; cur = null; }
+    aviso(r === 0 ? "¡Rival: " + vs.nom + "!" : "Ronda " + (r + 1));
+  }
+  function vsPuedeSpawn() { return vs.miTurno && !vs.solto && vs.pausa <= 0; }
+  function vsSpawn() {
+    if (vs.espera) { var e = vs.espera; vs.espera = null; cur = { def: e.def }; marcarVista(e.def); sig = e.s; sig2 = e.s2; actualizarSigue(); }
+    else pasarSiguiente();
+    vs.tTurno = 0;
+  }
+  function vsSoltado() { vs.solto = true; vs.tSolto = 0; vsEnviarEst(); }
+  function vsSnap() {
+    var b = [], i, c;
+    for (i = 0; i < cuerpos.length; i++) { c = cuerpos[i]; b.push([c.plugin.def.id, Math.round(c.position.x * 10) / 10, Math.round(c.position.y * 10) / 10, Math.round(c.angle * 1000) / 1000]); }
+    return { r: vs.ronda, tn: vs.tn, b: b, cu: cur ? [cur.def.id, 0] : 0, hx: Math.round(hookX() * 10) / 10, c: Math.round(camTop * 10) / 10, h: Math.round(altAct * 100) / 100 };
+  }
+  function vsEnviarEst() { var s = vsSnap(); s.t = "est"; rtMsg(vs.sala, s); }
+  function vsPasarTurno() {
+    vs.tn++; vs.miTurno = false; vs.solto = false;
+    var s = vsSnap(); s.t = "turno"; s.cu = 0; vs.pend = s; rtMsg(vs.sala, s);
+    elPista.hidden = true;
+  }
+  function vsCaida() {
+    if (vs.caidos[vs.yo]) return;
+    vs.caidos[vs.yo] = true; vs.cayo = vs.yo; vs.vidas[vs.yo]--; vs.pausa = 2.2; vs.solto = false;
+    vs.pendCaida = { t: "caida", r: vs.ronda, n: 0 };
+    rtMsg(vs.sala, vs.pendCaida);
+    aviso("¡Se te cayó! −1 vida"); sfx.caer(); vibrar(200);
+  }
+  function vsRecibe(m) {
+    if (!vs) return;
+    vs.lastRx = Date.now();
+    if (m.t === "salir") { vsTermina("abandono"); return; }
+    if (m.r !== vs.ronda) return;
+    if (vs.pend && m.tn >= vs.pend.tn) vs.pend = null;
+    if (m.t === "caida") {
+      if (!vs.caidos[vs.el]) {
+        vs.caidos[vs.el] = true; vs.vidas[vs.el]--; if (!vs.cayo) vs.cayo = vs.el;
+        if (vs.pausa <= 0) vs.pausa = 2.2;
+        aviso("¡Se le cayó a " + vs.nom + "!"); sfx.nuevo();
+      }
+      return;
+    }
+    if (m.t === "est" || m.t === "turno") {
+      if (m.t === "turno" && m.tn > vs.tn) {
+        vsAplicaEst(m);
+        vs.tn = m.tn; vs.miTurno = true; vs.solto = false; vs.tTurno = 0; tSpawn = 0.5;
+        if (vs.pausa <= 0) { aviso("¡Tu turno!"); sfx.nuevo(); }
+      } else if (m.t === "est" && !vs.miTurno) vsAplicaEst(m);
+    }
+  }
+  function vsAplicaEst(m) {
+    var i, d, b, r = vs.rc, ok;
+    vs.rh = m.h || 0; vs.rCamT = m.c; vs.rHxT = m.hx;
+    vs.rCur = m.cu && PID[m.cu[0]] ? { def: PID[m.cu[0]], ang: m.cu[1] || 0 } : null;
+    for (i = 0; i < m.b.length; i++) {
+      d = PID[m.b[i][0]]; if (!d) continue;
+      b = r[i];
+      if (!b || b.plugin.def.id !== d.id) {
+        b = crearCuerpo(d, m.b[i][1], m.b[i][2]); Body.setAngle(b, m.b[i][3]); r[i] = b;
+        b.plugin.nueva = true;
+      }
+      b.plugin.tx = m.b[i][1]; b.plugin.ty = m.b[i][2]; b.plugin.ta = m.b[i][3];
+    }
+    r.length = m.b.length;
+  }
+  function vsInterp() {
+    var i, b, p;
+    vs.rCam += (vs.rCamT - vs.rCam) * 0.25; vs.rHx += (vs.rHxT - vs.rHx) * 0.35;
+    for (i = 0; i < vs.rc.length; i++) {
+      b = vs.rc[i]; p = b.plugin;
+      if (p.tx === undefined) continue;
+      Body.setPosition(b, { x: b.position.x + (p.tx - b.position.x) * 0.4, y: b.position.y + (p.ty - b.position.y) * 0.4 });
+      Body.setAngle(b, b.angle + (p.ta - b.angle) * 0.4);
+    }
+    vs.rFase = Math.asin(clamp((vs.rHx - BASE_X) / amplitudGrua(), -1, 1));
+  }
+  function vsPaso(dt, todas) {
+    vs.pasos++;
+    if (vs.pausa > 0) {
+      vs.pausa -= dt;
+      if (vs.pasos % 6 === 0) vsEnviarEst();
+      if (vs.pausa <= 0) vsFinRonda();
+      return;
+    }
+    if (vs.miTurno) {
+      if (cur && !vs.solto) { vs.tTurno += dt; if (vs.tTurno > 14) soltar(); }
+      if (vs.solto) {
+        vs.tSolto += dt;
+        if ((vs.tSolto > 1.0 && todas) || vs.tSolto > 9) vsPasarTurno();
+      }
+      if (vs.pasos % 6 === 0 && vs.miTurno) vsEnviarEst();
+    }
+  }
+  function vsFinRonda() {
+    if (vs.vidas[vs.yo] <= 0 || vs.vidas[vs.el] <= 0) vsTermina("vidas");
+    else vsNuevaRonda(vs.ronda + 1);
+  }
+  function vsTick() {
+    if (!vs) return;
+    rtMsg(vs.sala, { t: "ping", r: vs.ronda, tn: vs.tn });
+    if (vs.pend) rtMsg(vs.sala, vs.pend);
+    if (vs.pendCaida && vs.pausa > 0) rtMsg(vs.sala, vs.pendCaida);
+    if (Date.now() - vs.lastRx > 15000) vsTermina("desconexion");
+  }
+  var _vsHc = "";
+  function vsHudAct() {
+    var verRival = vs.pausa > 0 ? vs.cayo === vs.el : !vs.miTurno;
+    var k = [vs.vidas[vs.yo], vs.vidas[vs.el], fmt(altAct), fmt(vs.rh), verRival, vs.nom].join("|");
+    if (k !== _vsHc) {
+      _vsHc = k;
+      document.getElementById("vsYoV").textContent = corazones(vs.vidas[vs.yo]);
+      document.getElementById("vsElV").textContent = corazones(vs.vidas[vs.el]);
+      document.getElementById("vsYoH").textContent = fmt(altAct) + " m";
+      document.getElementById("vsElH").textContent = fmt(vs.rh) + " m";
+      document.getElementById("vsElN").textContent = vs.nom;
+      document.getElementById("vsYo").classList.toggle("act", !verRival);
+      document.getElementById("vsEl").classList.toggle("act", verRival);
+    }
+    var t = vs.pausa > 0 ? "" : vs.miTurno ? (cur && !vs.solto ? "Tocá para soltar" : vs.solto ? "Esperando que se asiente…" : "") : "Turno de " + vs.nom;
+    if (elPista.textContent !== t) elPista.textContent = t;
+    elPista.hidden = !t;
+  }
+  function vsDibujar() {
+    vsHudAct();
+    var verRival = vs.pausa > 0 ? vs.cayo === vs.el : !vs.miTurno;
+    if (estado === "juego" && verRival) {
+      vsInterp();
+      var a = cuerpos, b = camTop, c = cur, d = fase;
+      cuerpos = vs.rc; camTop = vs.rCam; cur = vs.rCur; fase = vs.rFase;
+      try { dibujar(); } finally { cuerpos = a; camTop = b; cur = c; fase = d; }
+    } else dibujar();
+  }
+  function vsTermina(motivo) {
+    if (!vs) return;
+    var gano = motivo === "abandono" || motivo === "desconexion" ? true : vs.vidas[vs.yo] > 0;
+    var det = corazones(vs.vidas[vs.yo]) + "  –  " + corazones(vs.vidas[vs.el]), nom = vs.nom;
+    vsLimpiar();
+    estado = "menu"; PUB.juegoOff(); reiniciar();
+    document.getElementById("vsFinTit").innerHTML = gano ? "¡<em>Ganaste</em>!" : "<em>Perdiste</em>";
+    document.getElementById("vsFinSub").textContent = motivo === "abandono" ? nom + " abandonó la partida" : motivo === "desconexion" ? nom + " se desconectó" : gano ? "Le ganaste a " + nom : "Ganó " + nom;
+    document.getElementById("vsFinDet").textContent = det;
+    mostrar("vsfin"); setTrack("menu"); ajusteMusica(); sfx.nuevo();
+  }
+  function vsLimpiar() {
+    if (!vs) return;
+    clearInterval(vs.timer); rtSalir(vs.sala);
+    elStage.classList.remove("vs"); elVsHud.hidden = true; elPista.hidden = true; elAviso.hidden = true;
+    azar = Math.random; vs = null; _vsHc = "";
+  }
+  function vsAbandonar() {
+    if (!vs) return;
+    if (!window.confirm("¿Abandonar la partida? Perdés.")) return;
+    rtMsg(vs.sala, { t: "salir", r: vs.ronda }); rtMsg(vs.sala, { t: "salir", r: vs.ronda });
+    vsLimpiar(); alMenu();
+  }
+  window.VS1 = { disponible: function () { return !window.__PORTAL && !!rtUrl() && typeof WebSocket !== "undefined"; }, buscar: buscar };
+  clic(document.getElementById("btnCasual"), comenzar);
+  clic(document.getElementById("btn1v1"), buscar);
+  clic(document.getElementById("btnModoVolver"), function () { mostrar("menu"); });
+  clic(document.getElementById("btnBusCancel"), function () { vsCancelarTodo(); mostrar("menu"); });
+  clic(document.getElementById("btnVsOtra"), buscar);
+  clic(document.getElementById("btnVsMenu"), alMenu);
+  clic(document.getElementById("btnVsSalir"), vsAbandonar);
+  window.__eqVS = function () { return vs ? { ronda: vs.ronda, miTurno: vs.miTurno, vidas: vs.vidas, solto: vs.solto, pausa: vs.pausa, drops: drops, rc: vs.rc.length, rh: vs.rh, alt: altAct, tn: vs.tn } : null; };
+
   misDia(); insignias();
   PUB.iniciar();
   reiniciar();
