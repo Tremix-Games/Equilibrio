@@ -118,10 +118,15 @@
   .stage.vs .hud > .hud-col:first-child, .stage.vs .hud > .hud-col.der, .stage.vs #btnPausa, .stage.vs #btnHabs, .stage.vs #habs { visibility: hidden; pointer-events: none; }
   .stage.vs .hud .chips:nth-child(2) { display: none; }
   .vs-hud { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; pointer-events: none; z-index: 3; }
-  .vs-lado { display: flex; flex-direction: column; gap: 2px; min-width: 96px; padding: 6px 10px; border-radius: 12px; background: rgba(12,17,27,0.55); border: 2px solid transparent; transition: border-color .2s, background .2s; }
+  .vs-lado { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; width: 104px; padding: 7px 10px 8px; border-radius: 14px; background: linear-gradient(180deg, rgba(30,42,64,0.92), rgba(16,23,37,0.92)); border: 1px solid var(--card-line); box-shadow: 0 3px 0 rgba(0,0,0,0.4); transition: border-color .2s, box-shadow .2s, transform .2s; overflow: hidden; }
+  .vs-lado::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #6fb7ff; opacity: .9; }
+  .vs-lado.yo::before { background: var(--accent); }
+  .vs-lado.der::before { left: auto; right: 0; }
+  .vs-lado.yo { padding-left: 14px; } .vs-lado.der { padding-left: 10px; padding-right: 14px; }
   .vs-lado.der { align-items: flex-end; text-align: right; }
-  .vs-lado.act { border-color: var(--accent); background: rgba(12,17,27,0.8); }
-  .vs-n { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs-lado.act { border-color: var(--accent); box-shadow: 0 3px 0 rgba(0,0,0,0.4), 0 0 18px rgba(255,194,46,0.35); transform: translateY(2px); }
+  .vs-lado.act .vs-h { color: var(--accent); }
+  .vs-n { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; color: var(--ink); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vs-t { font-size: 11px; font-weight: 600; color: var(--accent); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rk-t { display: block; font-size: 11px; font-weight: 600; color: var(--accent); line-height: 1.1; }
   /* ---- colores de títulos: cuanto más difícil, más llamativo ---- */
@@ -164,14 +169,17 @@
   .tit-fila.bloq { opacity: .5; }
   .tit-fila button { flex: none; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
   .tit-lista { padding-right: 2px; display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); max-height: 46vh; overflow-y: auto; }
-  .vs-v { font-size: 18px; letter-spacing: 3px; color: #ff5a6e; line-height: 1; }
-  .vs-h { font-size: 22px; font-weight: 800; color: var(--ink); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+  .vs-v { display: flex; gap: 2px; font-size: 15px; line-height: 1; }
+  .vs-v i { font-style: normal; color: #ff5a6e; text-shadow: 0 0 8px rgba(255,90,110,.55); }
+  .vs-v i.off { color: #3a4458; text-shadow: none; }
+  .vs-h { font-family: var(--font-display); font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 2px 6px rgba(0,0,0,0.55); }
+  .vs-h small { font-size: 13px; opacity: .8; margin-left: 2px; }
   .modo-sub { display: block; font-size: 12px; font-weight: 600; opacity: 0.75; letter-spacing: 0.04em; margin-top: 2px; }
   .vs-spin { display: flex; gap: 10px; margin: 6px 0; }
   .vs-spin i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); animation: vsb 1s ease-in-out infinite; }
   .vs-spin i:nth-child(2) { animation-delay: .15s; } .vs-spin i:nth-child(3) { animation-delay: .3s; }
   @keyframes vsb { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-12px); opacity: 1; } }
-  .btn-vs-salir { position: absolute; left: 14px; bottom: 14px; z-index: 4; pointer-events: auto; font: inherit; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.25); background: rgba(12,17,27,0.7); color: var(--ink); cursor: pointer; }
+  .btn-vs-salir { position: absolute; left: 14px; bottom: 14px; z-index: 4; pointer-events: auto; font-size: 14px !important; padding: 10px 16px !important; }
   .vs-hud[hidden] { display: none; }
   .stage:not(.vs) .btn-vs-salir { display: none; }
   .vs-tiempo { font-size: 22px; font-weight: 700; color: var(--ink); }
@@ -590,10 +598,10 @@
   </div>
 
   <div class="vs-hud" id="vsHud" hidden>
-    <div class="vs-lado" id="vsYo"><span class="vs-n" id="vsYoN">Vos</span><span class="vs-t" id="vsYoT"></span><span class="vs-v" id="vsYoV"></span><b class="vs-h" id="vsYoH">0,0 m</b></div>
-    <div class="vs-lado der" id="vsEl"><span class="vs-n" id="vsElN">Rival</span><span class="vs-t" id="vsElT"></span><span class="vs-v" id="vsElV"></span><b class="vs-h" id="vsElH">0,0 m</b></div>
+    <div class="vs-lado yo" id="vsYo"><span class="vs-n" id="vsYoN">Vos</span><span class="vs-t" id="vsYoT"></span><span class="vs-v" id="vsYoV"></span><b class="vs-h" id="vsYoH">0,0<small>m</small></b></div>
+    <div class="vs-lado der" id="vsEl"><span class="vs-n" id="vsElN">Rival</span><span class="vs-t" id="vsElT"></span><span class="vs-v" id="vsElV"></span><b class="vs-h" id="vsElH">0,0<small>m</small></b></div>
   </div>
-  <button class="btn-vs-salir" id="btnVsSalir">Abandonar</button>
+  <button class="btn-sec btn-vs-salir" id="btnVsSalir">Abandonar</button>
   <div class="pista" id="pista" hidden>Tocá para soltar</div>
   <div class="aviso" id="aviso" hidden></div>
   <div class="tuto" id="tuto" hidden>
@@ -4027,6 +4035,7 @@
   function esYo(m) { var a = ident(); return !!((m.c && (m.c === a.c || m.c === a.u)) || (m.u && (m.u === a.u || m.u === a.c))); }   // mismo usuario / misma cuenta en otra compu
   function sello(o) { var a = ident(); o.u = a.u; o.c = a.c; o.tt = vsTituloNom(); return o; }
   function miNombre() { var n = ""; try { n = window.RANKAPI && RANKAPI.nombre ? RANKAPI.nombre() : ""; } catch (e) {} return n || "Jugador"; }
+  function corazonesH(n) { var s = "", i; for (i = 0; i < VS_VIDAS; i++) s += '<i class="' + (i < n ? "on" : "off") + '">♥</i>'; return s; }
   function corazones(n) { var s = "", i; for (i = 0; i < VS_VIDAS; i++) s += i < n ? "♥" : "♡"; return s; }
   // ---- 1v1: estadísticas, monedas y títulos (viajan con la tienda, o sea con la cuenta) ----
   var VS_TITULOS = [[1, "Novato"], [3, "Aprendiz"], [5, "Peón"], [10, "Capataz"], [20, "Maestro de obra"], [35, "Arquitecto"], [50, "Ingeniero"], [75, "Rascacielos"], [100, "Torre de hierro"], [200, "Leyenda"]];
@@ -4263,10 +4272,10 @@
     var k = [vs.vidas[vs.yo], vs.vidas[vs.el], fmt(altAct), fmt(vs.rh), verRival, vs.nom].join("|");
     if (k !== _vsHc) {
       _vsHc = k;
-      document.getElementById("vsYoV").textContent = corazones(vs.vidas[vs.yo]);
-      document.getElementById("vsElV").textContent = corazones(vs.vidas[vs.el]);
-      document.getElementById("vsYoH").textContent = fmt(altAct) + " m";
-      document.getElementById("vsElH").textContent = fmt(vs.rh) + " m";
+      document.getElementById("vsYoV").innerHTML = corazonesH(vs.vidas[vs.yo]);
+      document.getElementById("vsElV").innerHTML = corazonesH(vs.vidas[vs.el]);
+      document.getElementById("vsYoH").innerHTML = fmt(altAct) + "<small>m</small>";
+      document.getElementById("vsElH").innerHTML = fmt(vs.rh) + "<small>m</small>";
       document.getElementById("vsElN").textContent = vs.nom;
       document.getElementById("vsYo").classList.toggle("act", !verRival);
       document.getElementById("vsEl").classList.toggle("act", verRival);
