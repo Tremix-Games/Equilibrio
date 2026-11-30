@@ -741,6 +741,15 @@
     </div>
   </div>
 
+  <div class="overlay" id="abandono" hidden>
+    <div class="cab"><h2 class="titulo">¿<em>Abandonar</em>?</h2><div class="franja" aria-hidden="true"></div></div>
+    <p class="sub">Si abandonás, perdés la partida.</p>
+    <div class="menu-col">
+      <button class="btn" id="btnAbNo" data-foco>Seguir jugando</button>
+      <button class="btn-sec" id="btnAbOk">Abandonar</button>
+    </div>
+  </div>
+
   <div class="overlay" id="titulos" hidden>
     <div class="cab"><h2 class="titulo"><em>Títulos</em> 1v1</h2><div class="franja" aria-hidden="true"></div></div>
     <p class="sub" id="titResumen"></p>
@@ -3351,7 +3360,7 @@
     if (tutoActivo) fase = -1.5;   // la grúa arranca desde un costado y pasa por el medio
     ajusteMusica();
   }
-  var vistas = { titulos: document.getElementById("titulos"), modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
+  var vistas = { abandono: document.getElementById("abandono"), titulos: document.getElementById("titulos"), modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
   var volverT = "menu";
   var volverA = "menu";
   function mostrar(n) {
@@ -4297,7 +4306,10 @@
   }
   function vsAbandonar() {
     if (!vs) return;
-    if (!window.confirm("¿Abandonar la partida? Perdés.")) return;
+    mostrar("abandono");
+  }
+  function vsAbandonarOk() {
+    if (!vs) { mostrar("menu"); return; }
     rtMsg(vs.sala, { t: "salir", r: vs.ronda }); rtMsg(vs.sala, { t: "salir", r: vs.ronda });
     vsRegistra(false, 0, false);
     vsLimpiar(); alMenu();
@@ -4314,6 +4326,8 @@
   clic(document.getElementById("btnVsOtra"), buscar);
   clic(document.getElementById("btnVsMenu"), alMenu);
   clic(document.getElementById("btnVsSalir"), vsAbandonar);
+  clic(document.getElementById("btnAbOk"), vsAbandonarOk);
+  clic(document.getElementById("btnAbNo"), function () { mostrar(null); });
   window.__eqVS = function () { return vs ? { ronda: vs.ronda, miTurno: vs.miTurno, vidas: vs.vidas, solto: vs.solto, pausa: vs.pausa, drops: drops, rc: vs.rc.length, rh: vs.rh, alt: altAct, tn: vs.tn } : null; };
 
   misDia(); insignias();
