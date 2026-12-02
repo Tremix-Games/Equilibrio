@@ -1,5 +1,5 @@
 // Service worker de Equilibrio: primero la red (así las actualizaciones llegan al instante) y, si no hay conexión, lo guardado.
-var CACHE = "equilibrio-v1";
+var CACHE = "equilibrio-v2";
 var BASE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASE); }).then(function () { return self.skipWaiting(); }));
