@@ -190,6 +190,27 @@
   .stage:not(.vs) .btn-vs-salir { display: none; }
   .vs-tiempo { font-size: 22px; font-weight: 700; color: var(--ink); }
   .overlay[hidden] { display: none; }
+  /* ---- barra de navegación inferior ---- */
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 6; display: flex; align-items: flex-end; padding: 0 6px max(8px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #121b2d, #0a0f19); border-top: 2px solid var(--card-line); }
+  .nav[hidden] { display: none; }
+  #btnMis, #btnRank, #btnTienda { display: none !important; }
+  .nav-t { position: relative; flex: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 0 4px;
+    background: none; border: 0; color: var(--muted); font-family: var(--font-body); font-weight: 700; font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; transition: color .15s; white-space: nowrap; }
+  .nav-t svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-t span { opacity: 0.85; }
+  .nav-t[hidden] { display: none; }
+  .nav-t.on { flex: none; width: 96px; height: 88px; margin: -20px -4px 0; padding: 0 0 8px; justify-content: center; color: #1a1200; border-radius: 20px 20px 14px 14px;
+    background: linear-gradient(180deg, #ffd35c, #ffb800); box-shadow: 0 -4px 20px rgba(255,184,0,.3), 0 4px 0 #b88200; z-index: 1; }
+  .nav-t.on svg { width: 36px; height: 36px; }
+  .nav-t.on span { opacity: 1; }
+  .nav-pto { position: absolute; top: 2px; right: 50%; margin-right: -26px; width: 13px; height: 13px; border-radius: 50%; background: #ff4d5e; border: 2px solid #0a0f19; }
+  .nav-t.on .nav-pto { top: 6px; margin-right: -38px; border-color: #ffb800; }
+  .nav-pto[hidden] { display: none; }
+  .stage.nav-on .overlay.con-nav { padding-bottom: 104px; }
+  .stage.nav-on .btn-volver-nav { display: none; }
+  .tit-sec .tit-fila { margin-top: 6px; }
+
   .titulo { font-family: var(--font-display); font-size: clamp(44px, 14vw, 64px); line-height: 0.92; margin: 0; letter-spacing: -0.01em; }
   .titulo em { font-style: normal; color: var(--accent); }
   .sub { margin: 0; max-width: 28ch; font-size: 21px; font-weight: 500; line-height: 1.25; color: var(--ink); text-wrap: balance; }
@@ -629,7 +650,7 @@
   <button class="btn-sonido" id="btnSonido" aria-label="Silenciar o activar sonido" title="Sonido">🔊</button>
   <button class="btn-pausa" id="btnPausa" aria-label="Pausar" title="Pausa (Esc)" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
 
-  <div class="overlay" id="menu">
+  <div class="overlay con-nav" id="menu">
     <h1 class="titulo">Equi<em>librio</em></h1>
     <div class="franja" aria-hidden="true"></div>
     <p class="sub">La grúa te trae cosas. Vos las apilás. Si algo se cae, se acabó.</p>
@@ -637,11 +658,11 @@
     <div class="mejor-menu" id="mejorMenu"></div>
     <div class="menu-col">
       <button class="btn" id="btnJugar" data-foco><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jugar</button>
-      <button class="btn-sec" id="btnMis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Misiones y logros<span class="insignia" id="insMis" hidden>0</span></button>
-      <button class="btn-sec" id="btnIndice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Índice de objetos</button>
-      <button class="btn-sec" id="btnRank" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v6a5 5 0 0 1-10 0zM7 5.5H3.5v1.5a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3.5v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14.5v3.5M8 20.5h8M9.5 18h5"/></svg>Ranking global</button>
+      <button class="btn-sec" id="btnMis" hidden><span class="insignia" id="insMis" hidden>0</span></button>
+      <button class="btn-sec" id="btnRank" hidden></button>
+      <button class="btn-sec" id="btnTienda" hidden></button>
       <div class="menu-fila">
-        <button class="btn-sec" id="btnTienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 10.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>Tienda</button>
+        <button class="btn-sec" id="btnIndice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Índice</button>
         <button class="btn-sec" id="btnAyuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg>Cómo se juega</button>
         <button class="btn-sec" id="btnAjustesMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
       </div>
@@ -652,6 +673,14 @@
       <span id="sonandoTxt"></span>
     </div>
   </div>
+
+  <nav class="nav" id="barraNav" aria-label="Navegación" hidden>
+    <button class="nav-t" data-nav="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 10.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Tienda</span><i class="nav-pto" id="ptoTienda" hidden></i></button>
+    <button class="nav-t" data-nav="cosm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg><span>Cosméticos</span><i class="nav-pto" id="ptoCosm" hidden></i></button>
+    <button class="nav-t" data-nav="jugar"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M7 4.5v15l12-7.5z"/></svg><span>Jugar</span></button>
+    <button class="nav-t" data-nav="mis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Misiones</span><i class="nav-pto" id="ptoMis" hidden></i></button>
+    <button class="nav-t" data-nav="rank" id="navRank" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v6a5 5 0 0 1-10 0zM7 5.5H3.5v1.5a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3.5v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14.5v3.5M8 20.5h8M9.5 18h5"/></svg><span>Ranking</span></button>
+  </nav>
 
   <div class="overlay" id="ayuda" hidden>
     <div class="cab"><h2 class="titulo">Cómo se <em>juega</em></h2><div class="franja" aria-hidden="true"></div></div>
@@ -685,12 +714,12 @@
     <button class="btn" id="btnVolverAj" data-foco>Volver</button>
   </div>
 
-  <div class="overlay" id="tienda" hidden>
-    <h2 class="titulo" style="font-size:clamp(34px,10vw,44px)">Tien<em>da</em></h2>
+  <div class="overlay con-nav" id="tienda" hidden>
+    <h2 class="titulo" id="tiendaTit" style="font-size:clamp(34px,10vw,44px)">Tien<em>da</em></h2>
     <div class="saldo"><span class="moneda"></span><span id="saldoTxt">0</span><small>monedas</small></div>
-    <div class="tabs" role="tablist"><button class="tab" id="tabMejoras" role="tab" aria-selected="true">Mejoras</button><button class="tab" id="tabCosm" role="tab" aria-selected="false">Cosméticos</button></div>
+    <div class="tabs" role="tablist" hidden><button class="tab" id="tabMejoras" role="tab" aria-selected="true">Mejoras</button><button class="tab" id="tabCosm" role="tab" aria-selected="false">Cosméticos</button></div>
     <div class="lista-tienda" id="listaTienda"></div>
-    <button class="btn" id="btnVolverT" data-foco>Volver</button>
+    <button class="btn btn-volver-nav" id="btnVolverT" data-foco>Volver</button>
   </div>
 
   <div class="overlay" id="indice" hidden>
@@ -711,7 +740,7 @@
     <button class="btn" id="btnVolverCu" data-foco>Volver</button>
   </div>
 
-  <div class="overlay" id="ranking" hidden>
+  <div class="overlay con-nav" id="ranking" hidden>
     <h2 class="titulo" style="font-size:clamp(34px,10vw,44px)">Ran<em>king</em></h2>
     <form class="rk-nombre" id="rkForm" autocomplete="off">
       <input id="rkNombre" type="text" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" />
@@ -725,15 +754,15 @@
     <div class="rk-estado" id="rkEstado" aria-live="polite"></div>
     <ol class="rk-lista" id="rkLista"></ol>
     <div class="rk-yo" id="rkYo" hidden></div>
-    <button class="btn" id="btnVolverRk" data-foco>Volver</button>
+    <button class="btn btn-volver-nav" id="btnVolverRk" data-foco>Volver</button>
   </div>
 
-  <div class="overlay" id="misiones" hidden>
+  <div class="overlay con-nav" id="misiones" hidden>
     <h2 class="titulo" style="font-size:clamp(34px,10vw,44px)">Mis<em>iones</em></h2>
     <div class="saldo"><span class="moneda"></span><span id="saldoMis">0</span><small>monedas</small></div>
     <div class="tabs" role="tablist"><button class="tab" id="tabMis" role="tab" aria-selected="true">Diarias<span class="insignia" id="insTabMis" hidden>0</span></button><button class="tab" id="tabLog" role="tab" aria-selected="false">Logros<span class="insignia" id="insTabLog" hidden>0</span></button></div>
     <div class="lista-tienda" id="listaMis"></div>
-    <button class="btn" id="btnVolverM" data-foco>Volver</button>
+    <button class="btn btn-volver-nav" id="btnVolverM" data-foco>Volver</button>
   </div>
 
   <div class="overlay" id="pausa" hidden>
@@ -1756,6 +1785,7 @@
           '<div class="mejora-txt"><b>' + it.n + '</b><span>' + it.d + '</span></div>' + btn + '</div>';
       }
     }
+    h = '<div class="sec-tienda">Títulos 1v1</div><div id="titCosm" class="tit-sec">' + window.__titHtml() + '</div>' + h;
     elLista.innerHTML = h;
   }
   function accionCosm(cat, id) {
@@ -1769,6 +1799,7 @@
   }
   function setTab(t) {
     tiendaTab = t;
+    document.getElementById("tiendaTit").innerHTML = t === "cosm" ? "Cosmé<em>ticos</em>" : "Tien<em>da</em>";
     document.getElementById("tabMejoras").setAttribute("aria-selected", t === "mejoras" ? "true" : "false");
     document.getElementById("tabCosm").setAttribute("aria-selected", t === "cosm" ? "true" : "false");
     renderTienda();
@@ -3381,11 +3412,42 @@
   var volverA = "menu";
   function mostrar(n) {
     for (var k in vistas) vistas[k].hidden = (k !== n);
+    navAct(n);
     if (n) {
       var f = vistas[n].querySelector("[data-foco]");
       if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 30);
     }
   }
+  // ---------- Barra de navegación inferior ----------
+  var elNav = document.getElementById("barraNav"), elStage = document.getElementById("stage");
+  function puntos() {
+    var hay = false, c = false, t = false, i, it, cat;
+    for (i = 0; i < MEJORAS.length; i++) { var nv = nivel(MEJORAS[i].id); if (!bloqueada(MEJORAS[i]) && nv < MEJORAS[i].p.length && tienda.m >= MEJORAS[i].p[nv]) { t = true; break; } }
+    for (cat in COSM) { for (i = 0; i < COSM[cat].items.length; i++) { it = COSM[cat].items[i]; if (!posee(it) && tienda.m >= it.p) { c = true; break; } } if (c) break; }
+    document.getElementById("ptoTienda").hidden = !t; document.getElementById("ptoCosm").hidden = !c;
+    document.getElementById("ptoMis").hidden = pendientes() === 0;
+  }
+  function navAct(n) {
+    var on = estado === "menu" && (n === "menu" || n === "misiones" || n === "ranking" || (n === "tienda" && volverT === "menu"));
+    elNav.hidden = !on; elStage.classList.toggle("nav-on", on);
+    if (!on) return;
+    var sel = n === "menu" ? "jugar" : n === "misiones" ? "mis" : n === "ranking" ? "rank" : (tiendaTab === "cosm" ? "cosm" : "tienda");
+    var bs = elNav.querySelectorAll(".nav-t");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-nav") === sel);
+    document.getElementById("navRank").hidden = document.getElementById("btnRank").hidden;
+    puntos();
+  }
+  elNav.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".nav-t"); if (!b) return;
+    var k = b.getAttribute("data-nav");
+    if (k === "jugar") { mostrar("menu"); actualizarMenuTxt(); }
+    else if (k === "mis") document.getElementById("btnMis").click();
+    else if (k === "rank") document.getElementById("btnRank").click();
+    else { tiendaTab = k === "cosm" ? "cosm" : "mejoras"; abrirTienda("menu"); }
+    if (window.sfx && sfx.clic) try { sfx.clic(); } catch (x) {}
+  });
+  navAct("menu");
+  new MutationObserver(function () { document.getElementById("navRank").hidden = document.getElementById("btnRank").hidden; }).observe(document.getElementById("btnRank"), { attributes: true, attributeFilter: ["hidden"] });
   function pausar() {
     if (estado !== "juego" || vs) return;
     estado = "pausa"; PUB.juegoOff();
@@ -3759,7 +3821,7 @@
     if (!b) return;
     if (b.hasAttribute("data-mis")) cobrarMis(+b.getAttribute("data-mis")); else cobrarLogro(b.getAttribute("data-log"));
   });
-  function abrirTienda(de) { volverT = de; renderTienda(); mostrar("tienda"); }
+  function abrirTienda(de) { volverT = de; elTienda.querySelector(".tabs").hidden = de === "menu"; if (de !== "menu") tiendaTab = "mejoras"; setTab(tiendaTab); mostrar("tienda"); }
   clic(document.getElementById("btnTienda"), function () { abrirTienda("menu"); });
   clic(document.getElementById("btnTiendaFin"), function () { abrirTienda("fin"); });
   clic(document.getElementById("btnVolverT"), function () { mostrar(volverT); actualizarMenuTxt(); });
@@ -4069,19 +4131,28 @@
     var st = vsSt(), t = vsTituloNom();
     document.getElementById("vsStat").innerHTML = "Victorias <b>" + st.w + "</b> · Derrotas <b>" + st.l + "</b>" + (t ? "<br>Título: <b>" + t + "</b>" : "");
   }
-  function vsRenderTitulos() {
+  function vsFilas() {
     var st = vsSt(), h = "", i, ok, sig = null, eq = vsTituloNom();
     for (i = 0; i < VS_TITULOS.length; i++) {
       ok = st.w >= VS_TITULOS[i][0]; if (!ok && !sig) sig = VS_TITULOS[i];
       h += '<div class="tit-fila t' + i + (ok ? "" : " bloq") + (ok && st.t === i ? " eq" : "") + '"><span><span class="tt tt' + i + '">' + VS_TITULOS[i][1] + '</span><small>' + VS_TITULOS[i][0] + (VS_TITULOS[i][0] === 1 ? " victoria" : " victorias") + '</small></span>' +
         (ok ? '<button data-t="' + i + '">' + (st.t === i ? "Equipado" : "Equipar") + '</button>' : '<small>faltan ' + (VS_TITULOS[i][0] - st.w) + '</small>') + '</div>';
     }
-    document.getElementById("titLista").innerHTML = h;
+    return { h: h, sig: sig };
+  }
+  window.__titHtml = function () { return vsFilas().h; };
+  function vsRenderTitulos() {
+    var st = vsSt(), r = vsFilas(), sig = r.sig;
+    document.getElementById("titLista").innerHTML = r.h;
     document.getElementById("titResumen").textContent = sig ? "Tenés " + st.w + (st.w === 1 ? " victoria" : " victorias") + ". Próximo: " + sig[1] + " (" + sig[0] + ")" : "¡Tenés todos los títulos!";
   }
   document.getElementById("titLista").addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
-    e.stopPropagation(); vsSt().t = +b.getAttribute("data-t"); guardarTienda(); vsRenderTitulos(); if (window.RANKAPI) RANKAPI.titulo();
+    e.stopPropagation(); vsSt().t = +b.getAttribute("data-t"); guardarTienda(); vsRenderTitulos(); if (tiendaTab === "cosm" && !elTienda.hidden) renderTienda(); if (window.RANKAPI) RANKAPI.titulo();
+  });
+  elLista.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
+    vsSt().t = +b.getAttribute("data-t"); guardarTienda(); renderTienda(); if (window.RANKAPI) RANKAPI.titulo();
   });
   var LOBBY = "eq-lobby-v1";
   var bus = null;      // búsqueda en curso
