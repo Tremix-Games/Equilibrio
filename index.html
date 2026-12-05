@@ -207,8 +207,20 @@
   .nav-pto { position: absolute; top: 2px; right: 50%; margin-right: -26px; width: 13px; height: 13px; border-radius: 50%; background: #ff4d5e; border: 2px solid #0a0f19; }
   .nav-t.on .nav-pto { top: 6px; margin-right: -38px; border-color: #ffb800; }
   .nav-pto[hidden] { display: none; }
-  .stage.nav-on .overlay.con-nav { padding-bottom: 104px; }
+  .stage.nav-on .overlay.con-nav { padding-bottom: 108px !important; padding-top: 66px !important; }
+  .stage.nav-on .saldo { display: none; }
+  .top { position: absolute; left: 0; right: 0; top: 0; z-index: 7; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 6px; pointer-events: none; }
+  .top[hidden] { display: none; }
+  .top > * { pointer-events: auto; }
+  .top-m { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: var(--card); border: 2px solid var(--card-line); font-family: var(--font-display); font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .top-m .moneda { width: 18px; height: 18px; }
+  .top-sp { flex: 1; }
+  .top .btn-perfil, .top-aj { position: static; width: 40px; height: 40px; flex: none; }
+  .top-aj { padding: 0; border-radius: 50%; border: 2px solid var(--card-line); background: var(--card); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+  .top-aj svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
   .stage.nav-on .btn-volver-nav { display: none; }
+  .sub-tabs { overflow-x: auto; scrollbar-width: none; flex: none; }
+  .sub-tabs .tab { flex: 1 0 auto; padding: 9px 12px; }
   .tit-sec .tit-fila { margin-top: 6px; }
 
   .titulo { font-family: var(--font-display); font-size: clamp(44px, 14vw, 64px); line-height: 0.92; margin: 0; letter-spacing: -0.01em; }
@@ -463,7 +475,7 @@
   .btn-sec:hover { border-color: var(--accent); background: rgba(255,194,46,0.10); }
   .btn-sec:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
   .menu-col { width: min(290px, 100%); gap: 14px; }
-  .menu-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .menu-fila { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .menu-fila .btn-sec { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; font-size: 13px; letter-spacing: 0.04em; }
   .menu-fila .btn-sec svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .menu-fila .btn-sec:hover svg { stroke: var(--ink); }
@@ -654,7 +666,6 @@
     <h1 class="titulo">Equi<em>librio</em></h1>
     <div class="franja" aria-hidden="true"></div>
     <p class="sub">La grúa te trae cosas. Vos las apilás. Si algo se cae, se acabó.</p>
-    <button class="btn-perfil" id="btnPerfil" aria-label="Cuenta" title="Cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><b id="perfilIni" hidden></b><img id="perfilImg" alt="" referrerpolicy="no-referrer" hidden></button>
     <div class="mejor-menu" id="mejorMenu"></div>
     <div class="menu-col">
       <button class="btn" id="btnJugar" data-foco><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jugar</button>
@@ -664,7 +675,7 @@
       <div class="menu-fila">
         <button class="btn-sec" id="btnIndice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Índice</button>
         <button class="btn-sec" id="btnAyuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg>Cómo se juega</button>
-        <button class="btn-sec" id="btnAjustesMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
+        <button class="btn-sec" id="btnAjustesMenu" hidden></button>
       </div>
       <button class="btn-sec btn-instalar" id="btnInstalar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Instalar app</button>
     </div>
@@ -674,6 +685,12 @@
     </div>
   </div>
 
+  <div class="top" id="barraTop" hidden>
+    <div class="top-m"><span class="moneda"></span><span id="topMon">0</span></div>
+    <span class="top-sp"></span>
+    <button class="top-aj" id="btnAjTop" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button class="btn-perfil" id="btnPerfil" aria-label="Cuenta" title="Cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><b id="perfilIni" hidden></b><img id="perfilImg" alt="" referrerpolicy="no-referrer" hidden></button>
+  </div>
   <nav class="nav" id="barraNav" aria-label="Navegación" hidden>
     <button class="nav-t" data-nav="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 10.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Tienda</span><i class="nav-pto" id="ptoTienda" hidden></i></button>
     <button class="nav-t" data-nav="cosm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg><span>Cosméticos</span><i class="nav-pto" id="ptoCosm" hidden></i></button>
@@ -718,6 +735,7 @@
     <h2 class="titulo" id="tiendaTit" style="font-size:clamp(34px,10vw,44px)">Tien<em>da</em></h2>
     <div class="saldo"><span class="moneda"></span><span id="saldoTxt">0</span><small>monedas</small></div>
     <div class="tabs" role="tablist" hidden><button class="tab" id="tabMejoras" role="tab" aria-selected="true">Mejoras</button><button class="tab" id="tabCosm" role="tab" aria-selected="false">Cosméticos</button></div>
+    <div class="tabs sub-tabs" id="subTabs" role="tablist"></div>
     <div class="lista-tienda" id="listaTienda"></div>
     <button class="btn btn-volver-nav" id="btnVolverT" data-foco>Volver</button>
   </div>
@@ -1398,10 +1416,14 @@
   function renderTienda() {
     elSaldo.textContent = tienda.m;
     if (tiendaTab === "cosm") { renderCosm(); return; }
-    var h = "";
-    for (var i = 0; i < MEJORAS.length; i++) {
+    var h = "", secs = [], cur = "", i;
+    for (i = 0; i < MEJORAS.length; i++) { if (MEJORAS[i].sec) secs.push(MEJORAS[i].sec); }
+    if (secs.indexOf(subMej) < 0) subMej = secs[0];
+    ponerSubTabs(secs.map(function (x) { return [x, x]; }), subMej);
+    for (i = 0; i < MEJORAS.length; i++) {
       var m = MEJORAS[i], nv = nivel(m.id), max = m.p.length, pips = "", bloq = bloqueada(m);
-      if (m.sec) h += '<div class="sec-tienda">' + m.sec + '</div>';
+      if (m.sec) cur = m.sec;
+      if (cur !== subMej) continue;
       for (var k = 0; k < max; k++) pips += '<i class="pip' + (k < nv ? " on" : "") + '"></i>';
       var lleno = nv >= max, precio = lleno ? 0 : m.p[nv];
       h += '<div class="mejora' + (bloq ? " bloq" : "") + '"><div class="mejora-txt"><b>' + m.n + '</b><span>' + (bloq ? "Se desbloquea al llegar al mundo " + MUNDOS[m.req].n + " (" + MUNDOS[m.req].h + " m)." : m.d) + '</span><div class="pips">' + pips + '</div></div>' +
@@ -1421,8 +1443,8 @@
     }
   }
   function actualizarMenuTxt() {
-    elMejorMenu.innerHTML = (mejor > 0 ? "Récord <b>" + fmt(mejor) + " m</b>" : "Todavía sin récord") +
-      ' · <b>' + tienda.m + '</b> monedas';
+    elMejorMenu.innerHTML = mejor > 0 ? "Récord <b>" + fmt(mejor) + " m</b>" : "Todavía sin récord";
+    var tm = document.getElementById("topMon"); if (tm) tm.textContent = tienda.m.toLocaleString("es-AR");
   }
   function actualizarVidas() { elChipVida.hidden = vidas <= 0; elVidas.textContent = vidas; }
   function aviso(t) {
@@ -1737,6 +1759,13 @@
     ] }
   };
   var NEON = ["#ff3ea5", "#37f0ff", "#b6ff3b", "#ffb21e", "#a66bff"];
+  var subMej = "Ayudas", subCosm = "titulos";
+  function ponerSubTabs(lst, sel) {
+    var h = "";
+    for (var i = 0; i < lst.length; i++) h += '<button class="tab" role="tab" data-sub="' + lst[i][0] + '" aria-selected="' + (lst[i][0] === sel ? "true" : "false") + '">' + lst[i][1] + '</button>';
+    document.getElementById("subTabs").innerHTML = h;
+    var on = document.querySelector("#subTabs [aria-selected=true]"); if (on) { var st = document.getElementById("subTabs"); st.scrollLeft = on.offsetLeft - (st.clientWidth - on.offsetWidth) / 2; }
+  }
   var tiendaTab = "mejoras", skinCache = {}, temaId = "", temaObj = null;
   function itemCosm(cat, id) {
     var its = COSM[cat].items;
@@ -1772,9 +1801,13 @@
     return "background:" + it.m[0] + ";border:3px solid " + it.m[1];
   }
   function renderCosm() {
-    var h = "";
-    for (var cat in COSM) {
-      h += '<div class="sec-tienda">' + COSM[cat].nombre + '</div>';
+    var h = "", tabs = [["titulos", "Títulos"]], cat;
+    for (cat in COSM) tabs.push([cat, COSM[cat].nombre]);
+    if (!COSM[subCosm] && subCosm !== "titulos") subCosm = "titulos";
+    ponerSubTabs(tabs, subCosm);
+    if (subCosm === "titulos") { elLista.innerHTML = '<div id="titCosm" class="tit-sec">' + window.__titHtml() + '</div>'; return; }
+    for (cat in COSM) {
+      if (cat !== subCosm) continue;
       var its = COSM[cat].items, eqId = equipado(cat);
       for (var i = 0; i < its.length; i++) {
         var it = its[i], btn, attrs = ' data-cos="' + it.id + '" data-cat="' + cat + '"';
@@ -1785,7 +1818,6 @@
           '<div class="mejora-txt"><b>' + it.n + '</b><span>' + it.d + '</span></div>' + btn + '</div>';
       }
     }
-    h = '<div class="sec-tienda">Títulos 1v1</div><div id="titCosm" class="tit-sec">' + window.__titHtml() + '</div>' + h;
     elLista.innerHTML = h;
   }
   function accionCosm(cat, id) {
@@ -3429,6 +3461,7 @@
   }
   function navAct(n) {
     var on = estado === "menu" && (n === "menu" || n === "misiones" || n === "ranking" || (n === "tienda" && volverT === "menu"));
+    document.getElementById("barraTop").hidden = !on; actualizarMenuTxt();
     elNav.hidden = !on; elStage.classList.toggle("nav-on", on);
     if (!on) return;
     var sel = n === "menu" ? "jugar" : n === "misiones" ? "mis" : n === "ranking" ? "rank" : (tiendaTab === "cosm" ? "cosm" : "tienda");
@@ -3446,6 +3479,7 @@
     else { tiendaTab = k === "cosm" ? "cosm" : "mejoras"; abrirTienda("menu"); }
     if (window.sfx && sfx.clic) try { sfx.clic(); } catch (x) {}
   });
+  clic(document.getElementById("btnAjTop"), function () { volverA = "menu"; mostrar("ajustes"); });
   navAct("menu");
   new MutationObserver(function () { document.getElementById("navRank").hidden = document.getElementById("btnRank").hidden; }).observe(document.getElementById("btnRank"), { attributes: true, attributeFilter: ["hidden"] });
   function pausar() {
@@ -4149,6 +4183,11 @@
   document.getElementById("titLista").addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
     e.stopPropagation(); vsSt().t = +b.getAttribute("data-t"); guardarTienda(); vsRenderTitulos(); if (tiendaTab === "cosm" && !elTienda.hidden) renderTienda(); if (window.RANKAPI) RANKAPI.titulo();
+  });
+  document.getElementById("subTabs").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-sub]"); if (!b) return;
+    if (tiendaTab === "cosm") subCosm = b.getAttribute("data-sub"); else subMej = b.getAttribute("data-sub");
+    renderTienda(); elLista.scrollTop = 0;
   });
   elLista.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
