@@ -190,6 +190,25 @@
   .stage:not(.vs) .btn-vs-salir { display: none; }
   .vs-tiempo { font-size: 22px; font-weight: 700; color: var(--ink); }
   .overlay[hidden] { display: none; }
+  /* ---- Evento de Navidad ---- */
+  .btn-ev { background: linear-gradient(180deg, #ff6a7a, #d8374b) !important; color: #fff !important; box-shadow: 0 5px 0 #8c1a2b, 0 12px 26px rgba(216,55,75,.35) !important; position: relative; overflow: hidden; }
+  .btn-ev .modo-sub { color: rgba(255,255,255,.88) !important; }
+  .btn-ev[hidden] { display: none; }
+  .btn-ev::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 10px, transparent 10px 20px); pointer-events: none; }
+  .ev-chip { padding: 6px 16px; border-radius: 999px; background: linear-gradient(90deg, rgba(216,55,75,.28), rgba(47,158,107,.28)); border: 1px solid rgba(255,255,255,.28); font-family: var(--font-display); font-size: 14px; letter-spacing: .04em; color: #fff7e6; white-space: nowrap; }
+  .ev-chip[hidden] { display: none; }
+  .ev-rec { width: min(300px, 100%); padding: 12px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(216,55,75,.22), rgba(47,158,107,.18)); border: 2px solid rgba(255,255,255,.3); text-align: center; font-size: 17px; line-height: 1.25; color: var(--ink); }
+  .ev-rec b { color: var(--accent); font-family: var(--font-display); font-weight: 400; }
+  .ev-rec.nuevo { border-color: var(--accent); box-shadow: 0 0 24px rgba(255,194,46,.35); }
+  .ev-rec[hidden] { display: none; }
+  .gal-ico { display: inline-block; width: 22px; height: 22px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath d='M20 18V28M20 20L7 23M20 20L33 23M16 28L12 36M24 28L28 36' stroke='%238a5a2b' stroke-width='9'/%3E%3Cpath d='M20 18V28M20 20L7 23M20 20L33 23M16 28L12 36M24 28L28 36' stroke='%23d19a5c' stroke-width='6'/%3E%3C/g%3E%3Ccircle cx='20' cy='10' r='8.5' fill='%238a5a2b'/%3E%3Ccircle cx='20' cy='10' r='6.5' fill='%23d19a5c'/%3E%3Ccircle cx='17.5' cy='9' r='1.2' fill='%234a2a12'/%3E%3Ccircle cx='22.5' cy='9' r='1.2' fill='%234a2a12'/%3E%3Cpath d='M17 12q3 2.4 6 0' stroke='%234a2a12' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='21' r='1.5' fill='%23d8374b'/%3E%3Ccircle cx='20' cy='26' r='1.5' fill='%232f9e6b'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .top-g { padding-left: 8px; }
+  .top-g[hidden] { display: none; }
+  .ev-banco { width: 100%; padding: 12px 14px; margin-bottom: 4px; border-radius: 16px; background: linear-gradient(180deg, rgba(216,55,75,.22), rgba(47,158,107,.18)); border: 2px solid rgba(255,255,255,.28); text-align: center; font-size: 17px; line-height: 1.25; color: var(--ink); }
+  .ev-banco b { color: var(--accent); font-family: var(--font-display); font-weight: 400; font-size: 22px; display: inline-flex; align-items: center; gap: 6px; }
+  .compra .gal-ico { width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; }
+  .compra.ev-req { font-size: 13px; line-height: 1.1; }
+
   /* ---- barra de navegación inferior ---- */
   .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 6; display: flex; align-items: flex-end; padding: 0 6px max(8px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #121b2d, #0a0f19); border-top: 2px solid var(--card-line); }
@@ -667,6 +686,7 @@
     <div class="franja" aria-hidden="true"></div>
     <p class="sub">La grúa te trae cosas. Vos las apilás. Si algo se cae, se acabó.</p>
     <div class="mejor-menu" id="mejorMenu"></div>
+    <div class="ev-chip" id="evChip" hidden></div>
     <div class="menu-col">
       <button class="btn" id="btnJugar" data-foco><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jugar</button>
       <button class="btn-sec" id="btnMis" hidden><span class="insignia" id="insMis" hidden>0</span></button>
@@ -687,6 +707,7 @@
 
   <div class="top" id="barraTop" hidden>
     <div class="top-m"><span class="moneda"></span><span id="topMon">0</span></div>
+    <div class="top-m top-g" id="topG" hidden><span class="gal-ico"></span><span id="topGal">0</span></div>
     <span class="top-sp"></span>
     <button class="top-aj" id="btnAjTop" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     <button class="btn-perfil" id="btnPerfil" aria-label="Cuenta" title="Cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><b id="perfilIni" hidden></b><img id="perfilImg" alt="" referrerpolicy="no-referrer" hidden></button>
@@ -797,6 +818,7 @@
     <div class="cab"><h2 class="titulo">Elegí <em>modo</em></h2><div class="franja" aria-hidden="true"></div></div>
     <div class="menu-col">
       <button class="btn" id="btnCasual" data-foco>Casual<span class="modo-sub">Tu torre, tu récord</span></button>
+      <button class="btn btn-ev" id="btnEvento" hidden>Evento de Navidad<span class="modo-sub" id="evSub">Mapa nevado · Recompensas exclusivas</span></button>
       <button class="btn modo-vs" id="btn1v1">1v1<span class="modo-sub">Torres por turnos · 3 vidas</span></button>
       <div class="vs-stat" id="vsStat"></div>
       <button class="btn-sec" id="btnTitulos" hidden>Títulos</button>
@@ -856,6 +878,7 @@
       <div class="final-num" id="finalNum">0,0<small>m</small></div>
       <div class="record" id="recordTxt"></div>
       <div class="ganancia" id="ganTxt"></div>
+      <div class="ev-rec" id="evRec" hidden></div>
       <div class="motivo" id="motivoTxt"></div>
     </div>
     <div class="menu-col">
@@ -906,7 +929,15 @@
     { id: "ovni",     nombre: "OVNI",       emoji: "", w: 90,  h: 34, col: "#9aa7b8", borde: "#4a5568", fric: 0.4,  dens: 0.0009, desde: 0, mundo: 4, cham: 16 },
     { id: "estrella", nombre: "Estrella",   emoji: "", w: 58,  h: 58, col: "#ffd54a", borde: "#b8860b", fric: 0.55, dens: 0.0010, desde: 0, mundo: 4, cham: 20 },
     { id: "materia",  nombre: "Materia oscura", emoji: "", w: 52, h: 52, col: "#1b1230", borde: "#7b4bd6", fric: 0.8, dens: 0.0038, desde: 0, mundo: 5, circulo: true },
-    { id: "cristal",  nombre: "Cristal de energía", emoji: "", w: 34, h: 80, col: "#3be0d0", borde: "#127a72", fric: 0.3, dens: 0.0008, desde: 0, mundo: 5, cham: 12 }
+    { id: "cristal",  nombre: "Cristal de energía", emoji: "", w: 34, h: 80, col: "#3be0d0", borde: "#127a72", fric: 0.3, dens: 0.0008, desde: 0, mundo: 5, cham: 12 },
+    // objetos del Evento de Navidad (sólo salen en el modo evento)
+    { id: "regalo",  nombre: "Regalo",           emoji: "", w: 56, h: 46, col: "#d8374b", borde: "#8c1a2b", fric: 0.9,  dens: 0.0012, desde: 0, ev: true, cham: 3 },
+    { id: "baston",  nombre: "Bastón de caramelo", emoji: "", w: 110, h: 42, col: "#fff7e6", borde: "#b02437", fric: 0.5, dens: 0.0010, desde: 0, ev: true },
+    { id: "galleta", nombre: "Galleta de jengibre", emoji: "", w: 70, h: 76, col: "#c98a4b", borde: "#8a5a2b", fric: 0.6, dens: 0.0010, desde: 0, ev: true },
+    { id: "bola",    nombre: "Bola navideña",    emoji: "", w: 46, h: 54, col: "#3b7dd8", borde: "#1f4c92", fric: 0.45, dens: 0.0010, desde: 0, ev: true },
+    { id: "pino",    nombre: "Pinito",           emoji: "", w: 54, h: 62, col: "#1d8a5a", borde: "#14683f", fric: 0.9,  dens: 0.0010, desde: 0, ev: true },
+    { id: "media",   nombre: "Media navideña",   emoji: "", w: 50, h: 60, col: "#d8374b", borde: "#8c1a2b", fric: 0.6,  dens: 0.0010, desde: 0, ev: true },
+    { id: "muneco",  nombre: "Muñeco de nieve",  emoji: "", w: 40, h: 62, col: "#f4f8fc", borde: "#9fb3c8", fric: 0.7,  dens: 0.0010, desde: 3, ev: true }
   ];
 
   // ---------- Siluetas ----------
@@ -964,6 +995,23 @@
       [[-15, 29], [-2, 29], [-1, 34], [-17, 34]], [[2, 29], [15, 29], [17, 34], [1, 34]]];
     R.barril = [[[-18, -31], [18, -31], [22, -14], [22, 14], [18, 31], [-18, 31], [-22, 14], [-22, -14]]];
 
+    var GK = { galleta: 0.82, pino: 0.8, media: 0.85, muneco: 0.85 };
+    function SC(ps, k) { return ps.map(function (q) { return q.c ? { c: [q.c[0] * k, q.c[1] * k, q.c[2] * k] } : q.map(function (v) { return [v[0] * k, v[1] * k]; }); }); }
+    function ARC(cx, cy, r0, r1, a0, a1, n) {
+      var o = [], k, p, q, A, B;
+      for (k = 0; k < n; k++) {
+        A = a0 + (a1 - a0) * k / n; B = a0 + (a1 - a0) * (k + 1) / n;
+        o.push([[cx + Math.cos(A) * r0, cy + Math.sin(A) * r0], [cx + Math.cos(B) * r0, cy + Math.sin(B) * r0], [cx + Math.cos(B) * r1, cy + Math.sin(B) * r1], [cx + Math.cos(A) * r1, cy + Math.sin(A) * r1]]);
+      }
+      return o;
+    }
+    R.baston = [[[-52, 0], [36, 0], [36, 13], [-52, 13]]].concat(ARC(36, -8, 8, 21, Math.PI / 2, -Math.PI / 2, 6));
+    R.galleta = SC([C(0, -30, 15), [[-12, -16], [12, -16], [13, 14], [-13, 14]], [[-38, -14], [38, -14], [38, 0], [-38, 0]], C(-38, -7, 7), C(38, -7, 7),
+      [[-13, 10], [-1, 10], [-11, 42], [-24, 42]], [[1, 10], [13, 10], [24, 42], [11, 42]], C(-17.5, 42, 6.5), C(17.5, 42, 6.5)], GK.galleta);
+    R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
+    R.pino = SC([[[0, -44], [18, -18], [-18, -18]], [[0, -30], [26, 0], [-26, 0]], [[0, -14], [34, 22], [-34, 22]], [[-6, 22], [6, 22], [6, 34], [-6, 34]]], GK.pino);
+    R.media = SC([[[-10, -34], [10, -34], [10, 10], [-10, 10]], HULL([[-10, 10], [10, 10], [30, 14], [34, 26], [24, 34], [-10, 34], [-14, 22]]), [[-12, -38], [12, -38], [12, -28], [-12, -28]]], GK.media);
+    R.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);
     function area2(p) { var a = 0, i, q; for (i = 0; i < p.length; i++) { q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
     for (var i = 0; i < PIEZAS.length; i++) {
       var d = PIEZAS[i], raw = R[d.id];
@@ -1393,7 +1441,7 @@
     if (ch) guardarTienda();
   })();
   var altAct = 0, mundoMax = 0, baseAlt = 0, resetMundoT = 0, vidas = 0, errores = 0, errDrops = 0, errCool = 0, reseteoTope = false, dropsMundo = 0, ultDif = false, sig2 = null, avisoT = 0;
-  var DIF = { gato: 1, pinguino: 1, hielo: 1, cohete: 1, estrella: 1, cristal: 1, globo: 1, ovni: 1 };
+  var DIF = { baston: 1, muneco: 1, gato: 1, pinguino: 1, hielo: 1, cohete: 1, estrella: 1, cristal: 1, globo: 1, ovni: 1 };
   var elTienda = document.getElementById("tienda"), elLista = document.getElementById("listaTienda"), elSaldo = document.getElementById("saldoTxt");
   var elGan = document.getElementById("ganTxt"), elAviso = document.getElementById("aviso");
   var elChipVida = document.getElementById("chipVida"), elVidas = document.getElementById("vidasTxt");
@@ -1418,8 +1466,10 @@
     if (tiendaTab === "cosm") { renderCosm(); return; }
     var h = "", secs = [], cur = "", i;
     for (i = 0; i < MEJORAS.length; i++) { if (MEJORAS[i].sec) secs.push(MEJORAS[i].sec); }
-    if (secs.indexOf(subMej) < 0) subMej = secs[0];
-    ponerSubTabs(secs.map(function (x) { return [x, x]; }), subMej);
+    var evOn = eventoActivo();
+    if (secs.indexOf(subMej) < 0 && !(evOn && subMej === "__ev")) subMej = secs[0];
+    ponerSubTabs(secs.map(function (x) { return [x, x]; }).concat(evOn ? [["__ev", "Evento"]] : []), subMej);
+    if (evOn && subMej === "__ev") { renderEvTienda(); return; }
     for (i = 0; i < MEJORAS.length; i++) {
       var m = MEJORAS[i], nv = nivel(m.id), max = m.p.length, pips = "", bloq = bloqueada(m);
       if (m.sec) cur = m.sec;
@@ -1445,6 +1495,7 @@
   function actualizarMenuTxt() {
     elMejorMenu.innerHTML = mejor > 0 ? "Récord <b>" + fmt(mejor) + " m</b>" : "Todavía sin récord";
     var tm = document.getElementById("topMon"); if (tm) tm.textContent = tienda.m.toLocaleString("es-AR");
+    var tg = document.getElementById("topGal"); if (tg) tg.textContent = ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR");
   }
   function actualizarVidas() { elChipVida.hidden = vidas <= 0; elVidas.textContent = vidas; }
   function aviso(t) {
@@ -1475,7 +1526,7 @@
   }
   function mundoDe(m) { var k = 0; for (var i = 0; i < MUNDOS.length; i++) if (m >= MUNDOS[i].h) k = i; return k; }
   var mundoRun = 0, elBanner = document.getElementById("mundoBanner"), bannerT = 0, elMundoChip = document.getElementById("mundoChip");
-  function chipMundo() { elMundoChip.textContent = "Mundo " + (mundoRun + 1) + " · " + MUNDOS[mundoRun].n; }
+  function chipMundo() { elMundoChip.textContent = (ev && !vs) ? "Evento · Navidad" : "Mundo " + (mundoRun + 1) + " · " + MUNDOS[mundoRun].n; }
   function mostrarMundo(i) {
     document.getElementById("mundoNum").textContent = "Mundo " + (i + 1);
     document.getElementById("mundoNom").textContent = MUNDOS[i].n;
@@ -1496,6 +1547,7 @@
     aviso("¡Plataforma nueva!"); sfx.nuevo();
   }
   function revisarMundo(h) {
+    if (ev && !vs) return;
     var mi = mundoDe(h);
     if (mi !== mundoRun) { mundoRun = mi; chipMundo(); }   // el mundo sigue a la altura actual
     if (mi > mundoMax) {
@@ -1735,7 +1787,10 @@
       { id: "g-violeta", n: "Violeta", d: "Rieles y gancho violetas.", p: 150, c1: "#8f6bff", c2: "#b9a2ff" },
       { id: "g-bronce", n: "Bronce", d: "Metal cálido con destellos.", p: 250, c1: "#b06a34", c2: "#e8a672", metal: "bronce" },
       { id: "g-plata", n: "Plata", d: "Acero pulido con destellos.", p: 400, c1: "#c3ccda", c2: "#f4f7fc", metal: "plata" },
-      { id: "g-dorada", n: "Dorada", d: "Oro macizo. Lo más caro.", p: 800, c1: "#d9a621", c2: "#ffe27a", metal: "oro" }
+      { id: "g-dorada", n: "Dorada", d: "Oro macizo. Lo más caro.", p: 800, c1: "#d9a621", c2: "#ffe27a", metal: "oro" },
+      { id: "g-navidad", n: "Navideña", d: "Exclusiva del Evento de Navidad.", p: 99999, ev: true, req: 10, c1: "#d8374b", c2: "#2f9e6b" },
+      { id: "g-aurora", n: "Aurora", d: "Rieles y gancho de aguamarina. Se compra en la tienda del evento.", p: 99999, ev: true, gal: 800, c1: "#2fd1b0", c2: "#7df9ff" },
+      { id: "g-papanoel", n: "Papá Noel", d: "Exclusiva del Evento de Navidad.", p: 99999, ev: true, req: 45, c1: "#e5384d", c2: "#fff7e6" }
     ] },
     plataforma: { nombre: "Plataforma", items: [
       { id: "pl-acero", n: "Acero", d: "La plataforma de siempre.", p: 0, pl: { cu: "#4a566f", to: "#6a7894", fr: "#ffc22e", pi: "#2a3347", la: "#394560", ba: "#1b2233" } },
@@ -1746,7 +1801,10 @@
       { id: "pl-neon", n: "Neón", d: "Bordes que brillan en la noche.", p: 400, pl: { cu: "#1a1030", to: "#37f0ff", fr: "#ff3ea5", pi: "#120a24", la: "#2a1850", ba: "#ff3ea5" } },
       { id: "pl-bronce", n: "Bronce", d: "Bronce metálico con destellos.", p: 500, pl: { cu: "#b06a34", to: "#f0b27a", fr: "#4a2810", pi: "#5e3418", la: "#8a5226", ba: "#3a200e" }, metal: "bronce" },
       { id: "pl-plata", n: "Plata", d: "Plata pulida con destellos.", p: 700, pl: { cu: "#c3ccda", to: "#ffffff", fr: "#4a5262", pi: "#6b7484", la: "#99a3b4", ba: "#3c4352" }, metal: "plata" },
-      { id: "pl-oro", n: "Oro", d: "Oro metálico. Lo más caro.", p: 900, pl: { cu: "#d9ae3f", to: "#fff1a6", fr: "#7a5210", pi: "#6b4c10", la: "#a8771a", ba: "#4a3208" }, metal: "oro" }
+      { id: "pl-oro", n: "Oro", d: "Oro metálico. Lo más caro.", p: 900, pl: { cu: "#d9ae3f", to: "#fff1a6", fr: "#7a5210", pi: "#6b4c10", la: "#a8771a", ba: "#4a3208" }, metal: "oro" },
+      { id: "pl-trineo", n: "Trineo", d: "Rojo navideño con franjas doradas. Se compra en la tienda del evento.", p: 99999, ev: true, gal: 1000, pl: { cu: "#a8322e", to: "#e0605a", fr: "#ffd45c", pi: "#5e1d1a", la: "#7d2724", ba: "#3b0f0d" } },
+      { id: "pl-aurora", n: "Aurora boreal", d: "Bordes verdes y violetas que brillan. Se compra en la tienda del evento.", p: 99999, ev: true, gal: 1800, pl: { cu: "#102a43", to: "#46ffc3", fr: "#a66bff", pi: "#0a1a2b", la: "#16405f", ba: "#46ffc3" } },
+      { id: "pl-nieve", n: "Nevada", d: "Exclusiva del Evento de Navidad.", p: 99999, ev: true, req: 20, pl: { cu: "#e9f3fb", to: "#ffffff", fr: "#d8374b", pi: "#9fb7cc", la: "#c5d6e4", ba: "#6f8aa3" } }
     ] },
     piezas: { nombre: "Piezas", items: [
       { id: "p-clasico", n: "Clásico", d: "Colores originales.", p: 0, m: ["#c9944f", "#7d5420"] },
@@ -1755,7 +1813,10 @@
       { id: "p-neon", n: "Neón", d: "Bordes que brillan.", p: 350, m: ["#0d1222", "#37f0ff"] },
       { id: "p-bronce", n: "Bronce", d: "Piezas de bronce con destellos.", p: 300, m: ["#b06a34", "#4a2810"], metal: "bronce" },
       { id: "p-plata", n: "Plata", d: "Piezas de plata con destellos.", p: 450, m: ["#c3ccda", "#4a5262"], metal: "plata" },
-      { id: "p-dorado", n: "Dorado", d: "Oro brillante. Lo más caro.", p: 1000, m: ["#d9ae3f", "#7a5a10"], metal: "oro" }
+      { id: "p-dorado", n: "Dorado", d: "Oro brillante. Lo más caro.", p: 1000, m: ["#d9ae3f", "#7a5a10"], metal: "oro" },
+      { id: "p-caramelo", n: "Caramelo", d: "Rojo y blanco de bastón. Se compra en la tienda del evento.", p: 99999, ev: true, gal: 700, m: ["#e5384d", "#fff7e6"] },
+      { id: "p-jengibre", n: "Jengibre", d: "Color galleta con glaseado. Se compra en la tienda del evento.", p: 99999, ev: true, gal: 1200, m: ["#c98a4b", "#fff7e6"] },
+      { id: "p-navidad", n: "Navidad", d: "Exclusiva del Evento de Navidad.", p: 99999, ev: true, req: 30, m: ["#1f7a4f", "#ffe9b0"] }
     ] }
   };
   var NEON = ["#ff3ea5", "#37f0ff", "#b6ff3b", "#ffb21e", "#a66bff"];
@@ -1790,6 +1851,9 @@
     else if (id === "p-dorado") r = { f: "#d9ae3f", s: METALES.oro.bo, metal: "oro" };
     else if (id === "p-plata") r = { f: "#c3ccda", s: METALES.plata.bo, metal: "plata" };
     else if (id === "p-bronce") r = { f: "#b06a34", s: METALES.bronce.bo, metal: "bronce" };
+    else if (id === "p-navidad") r = { f: "#1f7a4f", s: "#ffe9b0" };
+    else if (id === "p-caramelo") r = { f: "#e5384d", s: "#fff7e6" };
+    else if (id === "p-jengibre") r = { f: "#c98a4b", s: "#fff7e6" };
     else r = { f: def.col, s: def.borde };
     skinCache[key] = r;
     return r;
@@ -1813,6 +1877,7 @@
         var it = its[i], btn, attrs = ' data-cos="' + it.id + '" data-cat="' + cat + '"';
         if (eqId === it.id) btn = '<button class="btn-sec compra" disabled>Puesto</button>';
         else if (posee(it)) btn = '<button class="btn-sec compra"' + attrs + '>Poner</button>';
+        else if (it.ev) btn = '<button class="btn-sec compra ev-req" disabled>' + (it.req ? 'Evento<br>' + it.req + ' m' : 'Tienda de<br>evento') + '</button>';
         else btn = '<button class="btn-sec compra"' + attrs + (tienda.m < it.p ? " disabled" : "") + '><span class="moneda"></span>' + it.p + '</button>';
         h += '<div class="mejora"><span class="muestra" style="' + muestraCss(cat, it) + '"></span>' +
           '<div class="mejora-txt"><b>' + it.n + '</b><span>' + it.d + '</span></div>' + btn + '</div>';
@@ -1824,7 +1889,7 @@
     var it = itemCosm(cat, id);
     if (it.id !== id) return;
     if (!posee(it)) {
-      if (tienda.m < it.p) return;
+      if (it.ev || tienda.m < it.p) return;
       tienda.m -= it.p; tienda.c.own[id] = true; sfx.nuevo();
     }
     tienda.c.eq[cat] = id; guardarTienda(); renderTienda(); actualizarMenuTxt(); insignias();
@@ -1984,12 +2049,19 @@
     if (drops > 0) misEv("partidas", 1);
     if (gan > 0) misEv("monedas", gan);
     misEv("alt", puntaje);
-    if (window.RANKAPI) RANKAPI.registrar(puntaje, drops, Math.round((Date.now() - runT0) / 1000));
+    if (window.RANKAPI && !(ev && !vs)) RANKAPI.registrar(puntaje, drops, Math.round((Date.now() - runT0) / 1000));
   }
 
 
   // ---------- Índice de objetos ----------
   var INFO_PIEZA = {
+    regalo: "Caja cuadrada y firme: la más fácil del evento. Se apila como una caja de siempre.",
+    baston: "Largo y con un gancho en la punta. Se apoya bien acostado, pero el gancho lo desequilibra.",
+    galleta: "Plana y con brazos abiertos. Cubre bastante, pero las piernas dejan huecos.",
+    bola: "Redonda y brillante: rueda con muy poco. Buscale una base firme.",
+    pino: "Ancho abajo y finito arriba. Estable si lo apoyás bien parado.",
+    media: "Larga con la punta doblada. Resbala un poco al apoyarse.",
+    muneco: "Dos bolas de nieve una arriba de la otra. Alto y resbaloso.",
     caja: "La de siempre: pareja, estable y fácil de apilar.",
     tabla: "Ancha y finita. Cubre mucho espacio, pero si cae torcida cuesta mucho acomodar lo que viene.",
     ladrillo: "Pequeño y macizo. Se agarra bien y aguanta peso sin quejarse.",
@@ -2033,18 +2105,19 @@
     return r;
   }
   function cuando(d) {
+    if (d.ev) return "Sólo en el Evento de Navidad";
     if (d.mundo) return "Aparece desde el mundo " + (d.mundo + 1) + ": " + MUNDOS[d.mundo].n;
     return d.desde > 0 ? "Aparece desde la pieza " + d.desde : "Desde el inicio";
   }
   function renderIndice() {
     var h = "", i, d, mu = -1, W;
-    for (W = 0; W < MUNDOS.length; W++) {
-      var mw2 = MUNDOS[W], c0 = "rgb(" + mw2.top.join(",") + ")", c1 = "rgb(" + mw2.bot.join(",") + ")", hay = false;
-      for (i = 0; i < PIEZAS.length; i++) if ((PIEZAS[i].mundo || 0) === W) hay = true;
-      h += '<div class="sec-tienda sec-mundo" style="background:linear-gradient(rgba(11,15,24,.5),rgba(11,15,24,.5)),linear-gradient(90deg,' + c0 + ',' + c1 + ')">Mundo ' + (W + 1) + ' · ' + mw2.n + '<small>desde ' + mw2.h + ' m' + (hay ? "" : " · sin objetos nuevos") + '</small></div>';
+    for (W = 0; W <= MUNDOS.length; W++) {
+      var mw2 = MUNDOS[W] || { n: "Navidad", top: [10, 27, 61], bot: [61, 127, 166] }, c0 = "rgb(" + mw2.top.join(",") + ")", c1 = "rgb(" + mw2.bot.join(",") + ")", hay = false;
+      for (i = 0; i < PIEZAS.length; i++) if (W === MUNDOS.length ? PIEZAS[i].ev : ((PIEZAS[i].mundo || 0) === W && !PIEZAS[i].ev)) hay = true;
+      h += '<div class="sec-tienda sec-mundo" style="background:linear-gradient(rgba(11,15,24,.5),rgba(11,15,24,.5)),linear-gradient(90deg,' + c0 + ',' + c1 + ')">' + (MUNDOS[W] ? 'Mundo ' + (W + 1) + ' · ' : 'Evento · ') + mw2.n + '<small>' + (MUNDOS[W] ? 'desde ' + mw2.h + ' m' : 'sólo en el evento') + (hay ? "" : " · sin objetos nuevos") + '</small></div>';
       for (i = 0; i < PIEZAS.length; i++) {
       d = PIEZAS[i];
-      if ((d.mundo || 0) !== W) continue;
+      if (W === MUNDOS.length ? !d.ev : ((d.mundo || 0) !== W || d.ev)) continue;
       var vista = !!indice[d.id];
       h += '<div class="ficha' + (vista ? "" : " oculta") + '"><div class="ficha-ico"><canvas width="120" height="120" data-i="' + i + '"></canvas></div><div class="ficha-txt">';
       if (vista) {
@@ -2135,6 +2208,8 @@
   function elegirPieza() {
     var pool = [];
     PIEZAS.forEach(function (p) {
+      if (ev && !vs) { if (p.mundo && p.id !== "estrella") return; if (p.desde > drops + 1) return; pool.push(p); if (p.ev) { pool.push(p); } return; }
+      if (p.ev) return;
       if (p.desde > drops + 1 || (p.mundo || 0) > mundoRun) return;
       pool.push(p);
       if (p.mundo && p.mundo === mundoRun) pool.push(p);   // los del mundo actual salen un poco más
@@ -2389,12 +2464,15 @@
 
   function mostrarFin() {
     estado = "fin"; PUB.sumarJugada();
-    var nuevo = puntaje > mejor + 0.049;
-    if (puntaje > mejor) { mejor = puntaje; guardarMejor(mejor); }
+    var esEv = ev && !vs, refM = esEv ? evSt().mejor : mejor;
+    var nuevo = puntaje > refM + 0.049;
+    if (esEv) { document.getElementById("evRec").hidden = true; }
+    else { document.getElementById("evRec").hidden = true; if (puntaje > mejor) { mejor = puntaje; guardarMejor(mejor); } }
     elFinalNum.innerHTML = fmt(puntaje) + "<small>m</small>";
     var gan = cobrar(); registrarPartida(gan);
     elGan.innerHTML = '<span class="moneda"></span><span>+<b>' + gan + '</b> monedas · total <b>' + tienda.m + '</b></span>';
-    elRecord.textContent = nuevo ? "¡Nuevo récord!" : (mejor > 0 ? "Tu récord: " + fmt(mejor) + " m" : "");
+    elRecord.textContent = nuevo ? "¡Nuevo récord" + (esEv ? " del evento!" : "!") : (refM > 0 ? (esEv ? "Tu récord del evento: " : "Tu récord: ") + fmt(refM) + " m" : "");
+    if (esEv) evFin();
     mostrar("fin");
     elPista.hidden = true; btnPausa.hidden = true; setTrack("menu");
     objetivo = 1; escala = 1; elStage.classList.remove("lento"); ajusteMusica();
@@ -2413,13 +2491,129 @@
         elAltura.classList.remove("pulso"); void elAltura.offsetWidth; elAltura.classList.add("pulso");
       }
     }
-    var m = fmt(Math.max(mejor, puntaje)) + " m";
+    var m = fmt(Math.max((ev && !vs) ? evSt().mejor : mejor, puntaje)) + " m";
     if (m !== _hMej) { elMejor.textContent = m; _hMej = m; }
     actualizarMenuTxt();
   }
   function actualizarViento() {
     var al = temblorAviso > 0 || temblorT > 0;
     if (al !== _hAl) { elAlerta.hidden = !al; _hAl = al; }
+  }
+
+
+  // ---------- Evento de Navidad ----------
+  var EVENTO = { ini: 20261215, fin: 20270106, ini_t: "15 de diciembre", fin_t: "6 de enero" };
+  var REC_EV = [ { m: 10, id: "g-navidad", n: "Grúa Navideña" }, { m: 20, id: "pl-nieve", n: "Plataforma Nevada" }, { m: 30, id: "p-navidad", n: "Piezas Navidad" }, { m: 45, id: "g-papanoel", n: "Grúa Papá Noel" } ];
+  var ev = false;
+  function eventoActivo() {
+    if (/[?&]evento=1\b/.test(location.search)) return true;
+    var d = new Date(), k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return k >= EVENTO.ini && k <= EVENTO.fin;
+  }
+  function evSt() { if (!tienda.ev) tienda.ev = { mejor: 0 }; return tienda.ev; }
+  function evDias() {
+    var d = new Date(), f = new Date(Math.floor(EVENTO.fin / 10000), Math.floor(EVENTO.fin / 100) % 100 - 1, EVENTO.fin % 100);
+    return Math.max(0, Math.round((f - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000));
+  }
+  function ponerEvento() {
+    var on = eventoActivo(), d = evDias();
+    var b = document.getElementById("btnEvento"), c = document.getElementById("evChip");
+    if (b) b.hidden = !on;
+    var tgc = document.getElementById("topG"); if (tgc) tgc.hidden = !on;
+    if (c) { c.hidden = !on; c.textContent = "Navidad · " + (d === 0 ? "¡último día!" : d === 1 ? "queda 1 día" : "quedan " + d + " días"); }
+    var m = document.getElementById("evSub"); if (m) m.textContent = "Mapa nevado · mejor: " + fmt(evSt().mejor) + " m";
+    var b1 = document.getElementById("btn1v1"); if (b1 && window.VS1) b1.hidden = !VS1.disponible();
+  }
+  function evFin() {
+    var st = evSt(), el = document.getElementById("evRec"), nuevos = [], i, r, sig = null;
+    if (puntaje > st.mejor) st.mejor = puntaje;
+    var gg = Math.floor(puntaje * EV_GAL_POR_M); st.g = (st.g | 0) + gg; st.tot = (st.tot | 0) + gg;
+    for (i = 0; i < REC_EV.length; i++) {
+      r = REC_EV[i];
+      if (st.mejor >= r.m && !tienda.c.own[r.id]) { tienda.c.own[r.id] = true; nuevos.push(r); }
+      if (!sig && !tienda.c.own[r.id]) sig = r;
+    }
+    guardarTienda();
+    var linea = '<span class="gal-ico" style="vertical-align:-5px"></span> <b>+' + gg + '</b> galletas · total <b>' + st.g + '</b><br>';
+    if (nuevos.length) { el.className = "ev-rec nuevo"; el.innerHTML = linea + "¡Recompensa desbloqueada!<br><b>" + nuevos.map(function (q) { return q.n; }).join(" · ") + "</b><br><small>Ya la tenés en Cosméticos</small>"; sfx.nuevo(); }
+    else if (sig) { el.className = "ev-rec"; el.innerHTML = linea + "Próxima recompensa: <b>" + sig.n + "</b><br>llegá a <b>" + sig.m + " m</b> en el evento"; }
+    else { el.className = "ev-rec"; el.innerHTML = linea + "¡Conseguiste <b>todas</b> las recompensas del evento!"; }
+    el.hidden = false;
+  }
+
+  // ---------- Tienda del evento (moneda: galletas de jengibre) ----------
+  // Economía: 2 galletas por metro (20 cada 10 m) en el modo evento. Catálogo total = 6.500 galletas (5.500 en cosméticos + 1.000 en bolsas de monedas).
+  var EV_GAL_POR_M = 2, EV_BOLSAS_MAX = 5, EV_BOLSA = { gal: 200, monedas: 400 };
+  var EV_TIENDA = [
+    { id: "bolsa", n: "Bolsa de monedas", d: "Cambiá " + EV_BOLSA.gal + " galletas por " + EV_BOLSA.monedas + " monedas." },
+    { id: "p-caramelo", cat: "piezas" }, { id: "g-aurora", cat: "grua" }, { id: "pl-trineo", cat: "plataforma" }, { id: "p-jengibre", cat: "piezas" }, { id: "pl-aurora", cat: "plataforma" }
+  ];
+  function evGal() { return (evSt().g | 0); }
+  function evAsequible() {
+    var i, q, it;
+    for (i = 0; i < EV_TIENDA.length; i++) {
+      q = EV_TIENDA[i];
+      if (q.id === "bolsa") { if ((evSt().bolsas | 0) < EV_BOLSAS_MAX && evGal() >= EV_BOLSA.gal) return true; }
+      else { it = itemCosm(q.cat, q.id); if (!tienda.c.own[q.id] && evGal() >= it.gal) return true; }
+    }
+    return false;
+  }
+  function renderEvTienda() {
+    var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small></div>', i, q, it, btn, bol;
+    for (i = 0; i < EV_TIENDA.length; i++) {
+      q = EV_TIENDA[i];
+      if (q.id === "bolsa") {
+        bol = evSt().bolsas | 0;
+        btn = bol >= EV_BOLSAS_MAX ? '<button class="btn-sec compra" disabled>Agotada</button>' : '<button class="btn-sec compra" data-evbuy="bolsa"' + (evGal() < EV_BOLSA.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + EV_BOLSA.gal + '</button>';
+        h += '<div class="mejora"><span class="muestra" style="background:radial-gradient(circle at 35% 35%,#ffe27a,#d9a621);border:2px solid #7a5210"></span><div class="mejora-txt"><b>' + q.n + '</b><span>' + q.d + ' (' + bol + '/' + EV_BOLSAS_MAX + ')</span></div>' + btn + '</div>';
+      } else {
+        it = itemCosm(q.cat, q.id);
+        btn = tienda.c.own[q.id] ? '<button class="btn-sec compra" disabled>Tuyo</button>' : '<button class="btn-sec compra" data-evbuy="' + q.id + '"' + (evGal() < it.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + it.gal + '</button>';
+        h += '<div class="mejora"><span class="muestra" style="' + muestraCss(q.cat, it) + '"></span><div class="mejora-txt"><b>' + COSM[q.cat].nombre + " · " + it.n + '</b><span>' + it.d.replace(" Se compra en la tienda del evento.", "") + '</span></div>' + btn + '</div>';
+      }
+    }
+    elLista.innerHTML = h;
+  }
+  elLista.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-evbuy]"); if (!b || !eventoActivo()) return;
+    var id = b.getAttribute("data-evbuy"), st = evSt(), it, q, i;
+    if (id === "bolsa") {
+      if ((st.bolsas | 0) >= EV_BOLSAS_MAX || evGal() < EV_BOLSA.gal) return;
+      st.g = evGal() - EV_BOLSA.gal; st.bolsas = (st.bolsas | 0) + 1; tienda.m += EV_BOLSA.monedas;
+    } else {
+      for (i = 0; i < EV_TIENDA.length; i++) if (EV_TIENDA[i].id === id) q = EV_TIENDA[i];
+      if (!q || tienda.c.own[id]) return;
+      it = itemCosm(q.cat, id);
+      if (it.id !== id || evGal() < it.gal) return;
+      st.g = evGal() - it.gal; tienda.c.own[id] = true; tienda.c.eq[q.cat] = id;
+    }
+    sfx.nuevo(); guardarTienda(); renderTienda(); actualizarMenuTxt(); insignias();
+  });
+  function dibujarNavidad(sh) {
+    var off = 0.35 * (-camTop - TORRE_PANTALLA), t = performance.now() / 1000, i, x, y, by = H - 6 + off;
+    ctx.fillStyle = "#fff";
+    for (i = 0; i < 46; i++) { ctx.globalAlpha = 0.3 + 0.35 * Math.sin(t * 1.4 + i * 1.7); ctx.fillRect((i * 137) % W, ((i * 89) % (H * 0.62)) + off * 0.08, 2, 2); }
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.shadowColor = "rgba(255,247,214,.9)"; ctx.shadowBlur = 30; ctx.fillStyle = "rgba(255,247,214,.95)";
+    ctx.beginPath(); ctx.arc(W * 0.2, 200 + off * 0.08, 24, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#cfe0ee"; ctx.beginPath(); ctx.ellipse(W * 0.2, by + 70, W * 0.75, 120, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e9f3fb"; ctx.beginPath(); ctx.ellipse(W * 0.85, by + 84, W * 0.7, 120, 0, 0, Math.PI * 2); ctx.fill();
+    var px = [0.06, 0.16, 0.3, 0.55, 0.7, 0.84, 0.95], ps = [0.9, 0.62, 0.75, 0.55, 0.85, 0.65, 0.9];
+    for (i = 0; i < px.length; i++) {
+      x = px[i] * W; y = by - 8 - (i % 2) * 6; var k = ps[i] * 0.9;
+      ctx.fillStyle = "#1b5e46";
+      for (var j = 0; j < 3; j++) { var ty = y - 20 * k * (j + 0.5) * 1.5, wd = (46 - j * 11) * k; ctx.beginPath(); ctx.moveTo(x, ty - 30 * k); ctx.lineTo(x + wd, ty + 14 * k); ctx.lineTo(x - wd, ty + 14 * k); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle = "#f4f9fd";
+      for (j = 0; j < 3; j++) { var ty2 = y - 20 * k * (j + 0.5) * 1.5, wd2 = (46 - j * 11) * k; ctx.beginPath(); ctx.moveTo(x, ty2 - 30 * k); ctx.lineTo(x + wd2 * 0.38, ty2 - 30 * k + (44 * k) * 0.38); ctx.lineTo(x - wd2 * 0.38, ty2 - 30 * k + (44 * k) * 0.38); ctx.closePath(); ctx.fill(); }
+    }
+    ctx.fillStyle = "#f6fbff"; ctx.fillRect(0, by + 18, W, H + off);
+    ctx.fillStyle = "#fff";
+    for (i = 0; i < 70; i++) {
+      var sp = 0.05 + ((i * 17) % 9) / 70, p = (t * sp + (i * 0.137) % 1) % 1, s2 = 1.4 + (i * 7) % 3;
+      ctx.globalAlpha = 0.5 + ((i * 13) % 5) / 12;
+      ctx.beginPath(); ctx.arc((i * 211) % W + Math.sin(t * 1.2 + i) * 14, p * (H + 20) - 10, s2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // ---------- Dibujo ----------
@@ -2436,14 +2630,16 @@
     var w = pesosMundo(alturaM), g = ctx.createLinearGradient(0, 0, 0, H), c0 = [0, 0, 0], c1 = [0, 0, 0], k;
     for (k = 0; k < MUNDOS.length; k++) for (var q = 0; q < 3; q++) { c0[q] += w[k] * MUNDOS[k].top[q]; c1[q] += w[k] * MUNDOS[k].bot[q]; }
     g.addColorStop(0, rgbA(c0)); g.addColorStop(1, rgbA(c1));
+    if (ev && !vs) { g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a1b3d"); g.addColorStop(1, "#3d7fa6"); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    if (w[0] > 0.01) {
+    if (ev && !vs) dibujarNavidad(sh);
+    else if (w[0] > 0.01) {
       dibujarAviones(w[0]);
       dibujarSiluetas(0, sh, H - 6 + 0.35 * (-camTop - TORRE_PANTALLA), 0);
       if (w[0] < 1) { ctx.globalAlpha = 1 - w[0]; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     }
-    dibujarMundos(w, alturaM);
+    if (!(ev && !vs)) dibujarMundos(w, alturaM);
 
     // mundo
     ctx.save();
@@ -3151,6 +3347,65 @@
     var hw = def.w / 2, hh = def.h / 2, i, x;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     switch (def.id) {
+      case "regalo": {
+        ctx.fillStyle = K("#ffd45c"); ctx.fillRect(-5, -hh, 10, def.h); ctx.fillRect(-hw, -4, def.w, 8);
+        ctx.strokeStyle = L("#fff7e6"); ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.ellipse(-8, -hh - 3, 8, 5, -0.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(8, -hh - 3, 8, 5, 0.5, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+      case "baston": {
+        ctx.strokeStyle = K("#e5384d"); ctx.lineWidth = 7; ctx.lineCap = "butt";
+        for (x = -90; x < 60; x += 15) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x + 46, -44); ctx.stroke(); }
+        break;
+      }
+      case "galleta": {
+        ctx.scale(0.82, 0.82);
+        ctx.fillStyle = L("#4a2a12"); ctx.beginPath(); ctx.arc(-5, -33, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(5, -33, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = L("#4a2a12"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, -30, 6, 0.3, Math.PI - 0.3); ctx.stroke();
+        ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.arc(0, -6, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, 11, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#2f9e6b"); ctx.beginPath(); ctx.arc(0, 2.5, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = K("#ffffff"); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-30, -14); ctx.lineTo(-30, 0); ctx.moveTo(30, -14); ctx.lineTo(30, 0); ctx.moveTo(-23, 36); ctx.lineTo(-11, 36); ctx.moveTo(11, 36); ctx.lineTo(23, 36); ctx.stroke();
+        break;
+      }
+      case "bola": {
+        ctx.strokeStyle = K("#ffd45c"); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-22, 2); ctx.quadraticCurveTo(0, 14, 22, 2); ctx.stroke();
+        ctx.fillStyle = K("#ffd45c"); ctx.fillRect(-5, -22, 10, 7);
+        ctx.fillStyle = "rgba(255,255,255,0.42)"; ctx.beginPath(); ctx.arc(-9, -4, 5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "pino": {
+        ctx.scale(0.8, 0.8);
+        ctx.fillStyle = K("#7a4b1f"); ctx.fillRect(-6, 22, 12, 12);
+        ctx.fillStyle = K("#ffffff");
+        ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(7, -34); ctx.lineTo(-7, -34); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(11, -16); ctx.lineTo(-11, -16); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(14, 1); ctx.lineTo(-14, 1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.arc(-9, -5, 3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(-16, 17, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(10, 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#3b7dd8"); ctx.beginPath(); ctx.arc(2, 17, 3, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "media": {
+        ctx.scale(0.85, 0.85);
+        ctx.fillStyle = K("#fff7e6"); rr(-12, -38, 24, 11, 5); ctx.fill();
+        ctx.strokeStyle = K("#fff7e6"); ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-10, -14); ctx.lineTo(10, -14); ctx.moveTo(-10, -3); ctx.lineTo(10, -3); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(27, 25, 8, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-6, 30, 9, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(0, 12, 3.2, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "muneco": {
+        ctx.scale(0.85, 0.85);
+        ctx.fillStyle = K("#222a3a"); ctx.fillRect(-9, -40, 18, 14); ctx.fillRect(-15, -27, 30, 4);
+        ctx.fillStyle = L("#222a3a"); ctx.beginPath(); ctx.arc(-5, -16, 2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(5, -16, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 8, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, 18, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#f08a2e"); ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(12, -10); ctx.lineTo(0, -8); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = K("#d8374b"); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-13, -1); ctx.quadraticCurveTo(0, 5, 13, -1); ctx.stroke();
+        break;
+      }
       case "barril": {
         ctx.strokeStyle = L("#1f3d5e"); ctx.lineWidth = 3.2;
         ctx.beginPath(); ctx.moveTo(-24, -18); ctx.lineTo(24, -18); ctx.moveTo(-24, 18); ctx.lineTo(24, 18); ctx.stroke();
@@ -3455,8 +3710,8 @@
   function puntos() {
     var hay = false, c = false, t = false, i, it, cat;
     for (i = 0; i < MEJORAS.length; i++) { var nv = nivel(MEJORAS[i].id); if (!bloqueada(MEJORAS[i]) && nv < MEJORAS[i].p.length && tienda.m >= MEJORAS[i].p[nv]) { t = true; break; } }
-    for (cat in COSM) { for (i = 0; i < COSM[cat].items.length; i++) { it = COSM[cat].items[i]; if (!posee(it) && tienda.m >= it.p) { c = true; break; } } if (c) break; }
-    document.getElementById("ptoTienda").hidden = !t; document.getElementById("ptoCosm").hidden = !c;
+    for (cat in COSM) { for (i = 0; i < COSM[cat].items.length; i++) { it = COSM[cat].items[i]; if (!posee(it) && !it.ev && tienda.m >= it.p) { c = true; break; } } if (c) break; }
+    document.getElementById("ptoTienda").hidden = !(t || (eventoActivo() && evAsequible())); document.getElementById("ptoCosm").hidden = !c;
     document.getElementById("ptoMis").hidden = pendientes() === 0;
   }
   function navAct(n) {
@@ -3480,6 +3735,7 @@
     if (window.sfx && sfx.clic) try { sfx.clic(); } catch (x) {}
   });
   clic(document.getElementById("btnAjTop"), function () { volverA = "menu"; mostrar("ajustes"); });
+  ponerEvento();
   navAct("menu");
   new MutationObserver(function () { document.getElementById("navRank").hidden = document.getElementById("btnRank").hidden; }).observe(document.getElementById("btnRank"), { attributes: true, attributeFilter: ["hidden"] });
   function pausar() {
@@ -3509,7 +3765,7 @@
     setTrack("menu"); audio();
     ajusteMusica();
   }
-  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); if (window.VS1 && VS1.disponible() && tutoHecho) { VS1.stat(); mostrar("modo"); } else comenzar(); });
+  btnJugar.addEventListener("click", function (e) { e.stopPropagation(); if (((window.VS1 && VS1.disponible()) || eventoActivo()) && tutoHecho) { if (window.VS1) VS1.stat(); ponerEvento(); mostrar("modo"); } else { ev = false; comenzar(); } });
   btnOtra.addEventListener("click", function (e) { e.stopPropagation(); comenzar(); });
   elStage.addEventListener("pointerdown", function (e) {
     if (e.target.closest && (e.target.closest("button") || e.target.closest("#habs"))) return;
@@ -4259,6 +4515,7 @@
 
   function vsPonTit(id, nom) { var e = document.getElementById(id); e.textContent = nom; e.className = "vs-t " + ttCls(nom); }
   function vsComenzar() {
+    ev = false;
     if (!pre || vs) return;
     clearInterval(pre.timer);
     vs = { yo: pre.yo, el: pre.el, nom: pre.nom, tt: pre.tt, sala: pre.sala, seed: pre.seed, host: pre.host, ronda: 0, tn: 0, vidas: {}, lastRx: Date.now(), pasos: 0, rh: 0 };
@@ -4443,7 +4700,8 @@
   }
   window.__tituloEq = vsTituloNom;
   window.VS1 = { disponible: function () { return !window.__PORTAL && !!rtUrl() && typeof WebSocket !== "undefined"; }, buscar: buscar, stat: vsStatTxt };
-  clic(document.getElementById("btnCasual"), comenzar);
+  clic(document.getElementById("btnCasual"), function () { ev = false; comenzar(); });
+  clic(document.getElementById("btnEvento"), function () { ev = true; comenzar(); });
   clic(document.getElementById("btn1v1"), buscar);
   vsStatTxt();
   clic(document.getElementById("btnModoVolver"), function () { mostrar("menu"); });
