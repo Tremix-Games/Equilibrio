@@ -995,7 +995,7 @@
       [[-15, 29], [-2, 29], [-1, 34], [-17, 34]], [[2, 29], [15, 29], [17, 34], [1, 34]]];
     R.barril = [[[-18, -31], [18, -31], [22, -14], [22, 14], [18, 31], [-18, 31], [-22, 14], [-22, -14]]];
 
-    var GK = { galleta: 0.82, pino: 0.8, media: 0.85, muneco: 0.85 };
+    var GK = { galleta: 0.74, pino: 0.8, media: 0.85, muneco: 0.85 };
     function SC(ps, k) { return ps.map(function (q) { return q.c ? { c: [q.c[0] * k, q.c[1] * k, q.c[2] * k] } : q.map(function (v) { return [v[0] * k, v[1] * k]; }); }); }
     function ARC(cx, cy, r0, r1, a0, a1, n) {
       var o = [], k, p, q, A, B;
@@ -1006,11 +1006,12 @@
       return o;
     }
     R.baston = [[[-52, 0], [36, 0], [36, 13], [-52, 13]]].concat(ARC(36, -8, 8, 21, Math.PI / 2, -Math.PI / 2, 6));
-    R.galleta = SC([C(0, -30, 15), [[-12, -16], [12, -16], [13, 14], [-13, 14]], [[-38, -14], [38, -14], [38, 0], [-38, 0]], C(-38, -7, 7), C(38, -7, 7),
-      [[-13, 10], [-1, 10], [-11, 42], [-24, 42]], [[1, 10], [13, 10], [24, 42], [11, 42]], C(-17.5, 42, 6.5), C(17.5, 42, 6.5)], GK.galleta);
+    R.galleta = SC([C(0, -30, 22), [[-18, -12], [18, -12], [22, 22], [-22, 22]],
+      [[-15, -10], [-40, -4], [-38, 10], [-15, 8]], C(-39, 3, 8), [[15, -10], [40, -4], [38, 10], [15, 8]], C(39, 3, 8),
+      [[-22, 18], [-3, 18], [-6, 44], [-26, 44]], C(-16, 42, 10), [[3, 18], [22, 18], [26, 44], [6, 44]], C(16, 42, 10)], GK.galleta);
     R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
     R.pino = SC([[[0, -44], [18, -18], [-18, -18]], [[0, -30], [26, 0], [-26, 0]], [[0, -14], [34, 22], [-34, 22]], [[-6, 22], [6, 22], [6, 34], [-6, 34]]], GK.pino);
-    R.media = SC([[[-10, -34], [10, -34], [10, 10], [-10, 10]], HULL([[-10, 10], [10, 10], [30, 14], [34, 26], [24, 34], [-10, 34], [-14, 22]]), [[-12, -38], [12, -38], [12, -28], [-12, -28]]], GK.media);
+    R.media = SC([[[-13, -34], [13, -34], [13, 6], [-13, 6]], HULL(ELP(12, 20, 28, 18, 18).concat([[-13, 0], [13, 0]])), [[-15, -38], [15, -38], [15, -27], [-15, -27]]], GK.media);
     R.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);
     function area2(p) { var a = 0, i, q; for (i = 0; i < p.length; i++) { q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
     for (var i = 0; i < PIEZAS.length; i++) {
@@ -3340,6 +3341,7 @@
   }
   function elipse(x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
 
+  function clipE(def) { if (!def.partes) return; ctx.translate(def.ox, def.oy); ctx.beginPath(); trazarPartes(def); ctx.clip(); ctx.translate(-def.ox, -def.oy); }
   function arte(def) {
     var pid = equipado("piezas"), sk = skin(def), real = pid === "p-clasico" || pid === "p-pastel";
     function K(h) { return pid === "p-pastel" ? mezHex(h, "#ffffff", 0.4) : real ? h : rgbaHex(sk.s, 0.3); }
@@ -3348,34 +3350,50 @@
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     switch (def.id) {
       case "regalo": {
+        ctx.fillStyle = "rgba(0,0,0,0.14)"; ctx.fillRect(-hw + 2, -hh + 2, def.w - 4, 9);
         ctx.fillStyle = K("#ffd45c"); ctx.fillRect(-5, -hh, 10, def.h); ctx.fillRect(-hw, -4, def.w, 8);
+        ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(-hw + 4, hh - 12, 5, 8);
         ctx.strokeStyle = L("#fff7e6"); ctx.lineWidth = 3.4;
-        ctx.beginPath(); ctx.ellipse(-8, -hh - 3, 8, 5, -0.5, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(8, -hh - 3, 8, 5, 0.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-9, -hh - 4, 9, 5.5, -0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(9, -hh - 4, 9, 5.5, 0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(0, -hh - 1, 4, 0, Math.PI * 2); ctx.fill();
         break;
       }
       case "baston": {
+        ctx.save(); clipE(def);
         ctx.strokeStyle = K("#e5384d"); ctx.lineWidth = 7; ctx.lineCap = "butt";
         for (x = -90; x < 60; x += 15) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x + 46, -44); ctx.stroke(); }
+        ctx.restore();
         break;
       }
       case "galleta": {
-        ctx.scale(0.82, 0.82);
-        ctx.fillStyle = L("#4a2a12"); ctx.beginPath(); ctx.arc(-5, -33, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(5, -33, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = L("#4a2a12"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, -30, 6, 0.3, Math.PI - 0.3); ctx.stroke();
-        ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.arc(0, -6, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, 11, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = K("#2f9e6b"); ctx.beginPath(); ctx.arc(0, 2.5, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = K("#ffffff"); ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(-30, -14); ctx.lineTo(-30, 0); ctx.moveTo(30, -14); ctx.lineTo(30, 0); ctx.moveTo(-23, 36); ctx.lineTo(-11, 36); ctx.moveTo(11, 36); ctx.lineTo(23, 36); ctx.stroke();
+        ctx.save(); clipE(def);
+        ctx.scale(0.74, 0.74);
+        ctx.fillStyle = K("#ffffff"); ctx.beginPath(); ctx.arc(-8, -33, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(8, -33, 4.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = K("#3b7dd8"); ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-14, -41); ctx.quadraticCurveTo(-9, -45, -3, -42); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(3, -42); ctx.quadraticCurveTo(9, -45, 14, -41); ctx.stroke();
+        ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.moveTo(-7, -24); ctx.quadraticCurveTo(0, -16, 7, -24); ctx.quadraticCurveTo(0, -27, -7, -24); ctx.fill();
+        ctx.fillStyle = K("#7b4bd6"); ctx.beginPath(); ctx.arc(0, -4, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, 9, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = K("#ffffff"); ctx.lineWidth = 3.2; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(-36, -1); ctx.lineTo(-31, 5); ctx.lineTo(-26, -1); ctx.lineTo(-21, 5);
+        ctx.moveTo(36, -1); ctx.lineTo(31, 5); ctx.lineTo(26, -1); ctx.lineTo(21, 5);
+        ctx.moveTo(-14, 17); ctx.quadraticCurveTo(-7, 11, 0, 17); ctx.quadraticCurveTo(7, 23, 14, 17);
+        ctx.moveTo(-23, 34); ctx.lineTo(-18, 38); ctx.lineTo(-13, 34); ctx.lineTo(-8, 38);
+        ctx.moveTo(23, 34); ctx.lineTo(18, 38); ctx.lineTo(13, 34); ctx.lineTo(8, 38); ctx.stroke();
+        ctx.restore();
         break;
       }
       case "bola": {
+        ctx.save(); clipE(def);
         ctx.strokeStyle = K("#ffd45c"); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-22, 2); ctx.quadraticCurveTo(0, 14, 22, 2); ctx.stroke();
         ctx.fillStyle = K("#ffd45c"); ctx.fillRect(-5, -22, 10, 7);
         ctx.fillStyle = "rgba(255,255,255,0.42)"; ctx.beginPath(); ctx.arc(-9, -4, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
         break;
       }
       case "pino": {
+        ctx.save(); clipE(def);
         ctx.scale(0.8, 0.8);
         ctx.fillStyle = K("#7a4b1f"); ctx.fillRect(-6, 22, 12, 12);
         ctx.fillStyle = K("#ffffff");
@@ -3385,25 +3403,34 @@
         ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.arc(-9, -5, 3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(-16, 17, 3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(10, 8, 3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = K("#3b7dd8"); ctx.beginPath(); ctx.arc(2, 17, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
         break;
       }
       case "media": {
+        ctx.save(); clipE(def);
         ctx.scale(0.85, 0.85);
-        ctx.fillStyle = K("#fff7e6"); rr(-12, -38, 24, 11, 5); ctx.fill();
-        ctx.strokeStyle = K("#fff7e6"); ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(-10, -14); ctx.lineTo(10, -14); ctx.moveTo(-10, -3); ctx.lineTo(10, -3); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(27, 25, 8, 10, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-6, 30, 9, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(0, 12, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = K("#2f9e6b");
+        ctx.beginPath(); ctx.ellipse(-6, 29, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(35, 21, 10, 14, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = K("#fff7e6"); ctx.lineWidth = 4.5; ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(-14, -20); ctx.lineTo(14, -20); ctx.moveTo(-14, -10); ctx.lineTo(14, -10); ctx.stroke();
+        ctx.fillStyle = K("#fff7e6"); rr(-15, -38, 30, 11, 5); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(-15, -28, 30, 2);
+        ctx.fillStyle = K("#ffd45c"); ctx.beginPath();
+        for (i = 0; i < 10; i++) { var rad = i % 2 ? 2.6 : 6, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * rad, 8 + Math.sin(an) * rad); }
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
         break;
       }
       case "muneco": {
+        ctx.save(); clipE(def);
         ctx.scale(0.85, 0.85);
         ctx.fillStyle = K("#222a3a"); ctx.fillRect(-9, -40, 18, 14); ctx.fillRect(-15, -27, 30, 4);
         ctx.fillStyle = L("#222a3a"); ctx.beginPath(); ctx.arc(-5, -16, 2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(5, -16, 2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(0, 8, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(0, 18, 2.4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = K("#f08a2e"); ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(12, -10); ctx.lineTo(0, -8); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = K("#d8374b"); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-13, -1); ctx.quadraticCurveTo(0, 5, 13, -1); ctx.stroke();
+        ctx.restore();
         break;
       }
       case "barril": {
