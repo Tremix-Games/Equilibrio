@@ -1008,6 +1008,9 @@
     R.baston = [[[-52, 0], [36, 0], [36, 13], [-52, 13]]].concat(ARC(36, -8, 8, 21, Math.PI / 2, -Math.PI / 2, 6));
     R.galleta = SC([C(0, -30, 22), [[-18, -12], [18, -12], [22, 22], [25, 46], [-25, 46], [-22, 22]],
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]]], GK.galleta);
+    var RV = { galleta: SC([C(0, -30, 22), [[-18, -12], [18, -12], [22, 22], [-22, 22]],
+      [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]],
+      [[-22, 18], [-2, 18], [-3, 46], [-25, 46]], [[2, 18], [22, 18], [25, 46], [3, 46]]], GK.galleta) };   // contorno que se ve (con hueco entre piernas); la hitbox es la base plana
     R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
     R.pino = SC([[[0, -44], [18, -18], [-18, -18]], [[0, -30], [26, 0], [-26, 0]], [[0, -14], [34, 22], [-34, 22]], [[-24, 22], [24, 22], [24, 36], [-24, 36]]], GK.pino);
     R.media = SC([[[-14, -34], [14, -34], [14, 6], [-14, 6]], [[-16, 0], [13, 0], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]], [[-16, -38], [16, -38], [16, -27], [-16, -27]]], GK.media);
@@ -1033,6 +1036,10 @@
           d.partes.push(poly); ar += area2(poly);
         }
       }
+      if (RV[d.id]) d.vis = RV[d.id].map(function (poly) {
+        if (poly.c) return { c: [poly.c[0] - d.ox, poly.c[1] - d.oy, poly.c[2]] };
+        var p = poly.map(function (q) { return [q[0] - d.ox, q[1] - d.oy]; }); if (area2(p) < 0) p.reverse(); return p;
+      });
       d.dens = d.masa0 / ar;      // conserva la masa de siempre aunque la silueta ocupe menos
       delete d.cham;
     }
@@ -1682,6 +1689,7 @@
     for (p in d) c[p] = d[p];
     c.orig = d; c.k = k; c.w = d.w * k; c.h = d.h * k;
     if (d.cham) c.cham = d.cham * k;
+    if (d.vis) c.vis = d.vis.map(function (pr) { return pr.c ? { c: [pr.c[0] * k, pr.c[1] * k, pr.c[2] * k] } : pr.map(function (v) { return [v[0] * k, v[1] * k]; }); });
     if (d.partes) c.partes = d.partes.map(function (pr) { return pr.c ? { c: [pr.c[0] * k, pr.c[1] * k, pr.c[2] * k] } : pr.map(function (v) { return [v[0] * k, v[1] * k]; }); });
     return c;
   }
@@ -3138,8 +3146,9 @@
   function emojiDe(def) { return def.emoji || ""; }
 
   function trazarPartes(def) {
-    for (var k = 0; k < def.partes.length; k++) {
-      var pr = def.partes[k];
+    var LP = def.vis || def.partes;
+    for (var k = 0; k < LP.length; k++) {
+      var pr = LP[k];
       if (pr.c) { ctx.moveTo(pr.c[0] + pr.c[2], pr.c[1]); ctx.arc(pr.c[0], pr.c[1], pr.c[2], 0, Math.PI * 2); }
       else { ctx.moveTo(pr[0][0], pr[0][1]); for (var j = 1; j < pr.length; j++) ctx.lineTo(pr[j][0], pr[j][1]); ctx.closePath(); }
     }
