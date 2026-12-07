@@ -1012,7 +1012,7 @@
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]],
       [[-22, 18], [-2, 18], [-3, 46], [-25, 46]], [[2, 18], [22, 18], [25, 46], [3, 46]]], GK.galleta) };   // contorno que se ve (con hueco entre piernas); la hitbox es la base plana
     R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
-    R.pino = SC([[[0, -44], [20, -20], [-20, -20]], [[0, -30], [25, 2], [-25, 2]], [[0, -12], [34, 28], [-34, 28]], [[-13, 28], [13, 28], [13, 42], [-13, 42]]], GK.pino);
+    R.pino = SC([[[0, -44], [20, -20], [34, 28], [13, 42], [-13, 42], [-34, 28], [-20, -20]]], GK.pino);   // hitbox: un solo bloque convexo
     function TIER(ay, hw, by, n) {   // contorno con festones (visual): vértice arriba, base con ondas
       var o = [[0, ay], [hw, by]], r = hw / n, k, s, th, cx;
       for (k = 0; k < n; k++) { cx = hw - (2 * k + 1) * r; for (s = 0; s <= 6; s++) { th = Math.PI * s / 6; o.push([cx + r * Math.cos(th), by + 0.7 * r * Math.sin(th)]); } }
@@ -3430,14 +3430,24 @@
       case "pino": {
         ctx.save(); clipE(def);
         ctx.scale(0.8, 0.8);
-        var vf = [[20, -22, 3], [25, 0, 4], [34, 25, 5]], ti, T, rr2, jj, cx2, t, px, py, gar, gi, ors;
-        ctx.fillStyle = K("#3a9d23"); ctx.fillRect(-36, -46, 72, 76);
-        ctx.fillStyle = K("#8fd11a");
-        for (ti = 0; ti < 3; ti++) { T = vf[ti]; rr2 = T[0] / T[2]; for (jj = 0; jj < T[2]; jj++) { cx2 = T[0] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[1] - 1, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); } }
-        ctx.fillStyle = K("#2f8a1c");
-        for (ti = 0; ti < 3; ti++) { T = vf[ti]; rr2 = T[0] / T[2]; for (jj = 0; jj < T[2]; jj++) { cx2 = T[0] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[1] - 7, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); } }
-        ctx.fillStyle = K("#f08a1c"); ctx.fillRect(-13, 26, 26, 16);
-        ctx.fillStyle = K("#c9650f"); ctx.fillRect(5, 26, 8, 16);
+        var vf = [[-44, 20, -22, 3], [-30, 25, 0, 4], [-12, 34, 25, 5]], ti, T, rr2, jj, cx2, t, px, py, gar, gi, ors, th, ptt, kk;
+        ctx.fillStyle = K("#f08a1c"); ctx.fillRect(-13, 18, 26, 26);
+        ctx.fillStyle = K("#c9650f"); ctx.fillRect(5, 18, 8, 26);
+        for (ti = 2; ti >= 0; ti--) {
+          T = vf[ti]; rr2 = T[1] / T[3];
+          ptt = [[0, T[0]], [T[1], T[2]]];
+          for (jj = 0; jj < T[3]; jj++) { cx2 = T[1] - (2 * jj + 1) * rr2; for (kk = 0; kk <= 6; kk++) { th = Math.PI * kk / 6; ptt.push([cx2 + rr2 * Math.cos(th), T[2] + 0.7 * rr2 * Math.sin(th)]); } }
+          ptt.push([-T[1], T[2]]);
+          ctx.beginPath(); ctx.moveTo(ptt[0][0], ptt[0][1]); for (kk = 1; kk < ptt.length; kk++) ctx.lineTo(ptt[kk][0], ptt[kk][1]); ctx.closePath();
+          ctx.fillStyle = K("#3a9d23"); ctx.fill();
+          ctx.save(); ctx.clip();
+          ctx.fillStyle = K("#2f8a1c");
+          for (jj = 0; jj < T[3]; jj++) { cx2 = T[1] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[2] - 7, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = K("#8fd11a");
+          for (jj = 0; jj < T[3]; jj++) { cx2 = T[1] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[2] - 1, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+          ctx.strokeStyle = K("#1b3a7a"); ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.stroke();
+        }
         gar = [[-7.9, -34.5, -0.8, -29, 6.6, -37.7], [-12.3, -31.8, -4.7, -19.5, 14.5, -17.1], [-20, -9.2, -3.2, 0, 15.5, -15.5], [-22, 2.2, 0, 14, 21.6, 1.1]];
         ctx.lineCap = "round";
         for (gi = 0; gi < gar.length; gi++) {
