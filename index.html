@@ -935,7 +935,7 @@
     { id: "baston",  nombre: "Bastón de caramelo", emoji: "", w: 110, h: 42, col: "#fff7e6", borde: "#b02437", fric: 0.5, dens: 0.0010, desde: 0, ev: true },
     { id: "galleta", nombre: "Galleta de jengibre", emoji: "", w: 70, h: 76, col: "#c98a4b", borde: "#8a5a2b", fric: 0.6, dens: 0.0010, desde: 0, ev: true },
     { id: "bola",    nombre: "Bola navideña",    emoji: "", w: 46, h: 54, col: "#3b7dd8", borde: "#1f4c92", fric: 0.45, dens: 0.0010, desde: 0, ev: true },
-    { id: "pino",    nombre: "Pinito",           emoji: "", w: 54, h: 62, col: "#1d8a5a", borde: "#14683f", fric: 0.9,  dens: 0.0010, desde: 0, ev: true },
+    { id: "pino",    nombre: "Pinito",           emoji: "", w: 54, h: 62, col: "#3a9d23", borde: "#1b3a7a", fric: 0.9,  dens: 0.0010, desde: 0, ev: true },
     { id: "media",   nombre: "Media navideña",   emoji: "", w: 50, h: 60, col: "#d8374b", borde: "#8c1a2b", fric: 0.6,  dens: 0.0010, desde: 0, ev: true },
     { id: "muneco",  nombre: "Muñeco de nieve",  emoji: "", w: 40, h: 62, col: "#f4f8fc", borde: "#9fb3c8", fric: 0.7,  dens: 0.0010, desde: 3, ev: true }
   ];
@@ -1012,7 +1012,13 @@
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]],
       [[-22, 18], [-2, 18], [-3, 46], [-25, 46]], [[2, 18], [22, 18], [25, 46], [3, 46]]], GK.galleta) };   // contorno que se ve (con hueco entre piernas); la hitbox es la base plana
     R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
-    R.pino = SC([[[0, -44], [18, -18], [-18, -18]], [[0, -30], [26, 0], [-26, 0]], [[0, -14], [34, 22], [-34, 22]], [[-24, 22], [24, 22], [24, 36], [-24, 36]]], GK.pino);
+    R.pino = SC([[[0, -44], [20, -20], [-20, -20]], [[0, -30], [25, 2], [-25, 2]], [[0, -12], [34, 28], [-34, 28]], [[-13, 28], [13, 28], [13, 42], [-13, 42]]], GK.pino);
+    function TIER(ay, hw, by, n) {   // contorno con festones (visual): vértice arriba, base con ondas
+      var o = [[0, ay], [hw, by]], r = hw / n, k, s, th, cx;
+      for (k = 0; k < n; k++) { cx = hw - (2 * k + 1) * r; for (s = 0; s <= 6; s++) { th = Math.PI * s / 6; o.push([cx + r * Math.cos(th), by + 0.7 * r * Math.sin(th)]); } }
+      o.push([-hw, by]); return o;
+    }
+    RV.pino = SC([TIER(-44, 20, -22, 3), TIER(-30, 25, 0, 4), TIER(-12, 34, 25, 5), [[-13, 26], [13, 26], [13, 42], [-13, 42]]], GK.pino);
     R.media = SC([[[-14, -34], [14, -34], [14, 6], [-14, 6]], [[-16, 0], [13, 0], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]], [[-16, -38], [16, -38], [16, -27], [-16, -27]]], GK.media);
     R.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);
     function area2(p) { var a = 0, i, q; for (i = 0; i < p.length; i++) { q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
@@ -3424,14 +3430,31 @@
       case "pino": {
         ctx.save(); clipE(def);
         ctx.scale(0.8, 0.8);
-        ctx.fillStyle = K("#b5472f"); ctx.fillRect(-24, 22, 48, 14); ctx.fillStyle = K("#ffd45c"); ctx.fillRect(-24, 26, 48, 3);
-        ctx.fillStyle = K("#ffffff");
-        ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(7, -34); ctx.lineTo(-7, -34); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(11, -16); ctx.lineTo(-11, -16); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(14, 1); ctx.lineTo(-14, 1); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = K("#d8374b"); ctx.beginPath(); ctx.arc(-9, -5, 3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(-16, 17, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = K("#ffd45c"); ctx.beginPath(); ctx.arc(10, 8, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = K("#3b7dd8"); ctx.beginPath(); ctx.arc(2, 17, 3, 0, Math.PI * 2); ctx.fill();
+        var vf = [[20, -22, 3], [25, 0, 4], [34, 25, 5]], ti, T, rr2, jj, cx2, t, px, py, gar, gi, ors;
+        ctx.fillStyle = K("#3a9d23"); ctx.fillRect(-36, -46, 72, 76);
+        ctx.fillStyle = K("#8fd11a");
+        for (ti = 0; ti < 3; ti++) { T = vf[ti]; rr2 = T[0] / T[2]; for (jj = 0; jj < T[2]; jj++) { cx2 = T[0] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[1] - 1, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); } }
+        ctx.fillStyle = K("#2f8a1c");
+        for (ti = 0; ti < 3; ti++) { T = vf[ti]; rr2 = T[0] / T[2]; for (jj = 0; jj < T[2]; jj++) { cx2 = T[0] - (2 * jj + 1) * rr2; ctx.beginPath(); ctx.arc(cx2, T[1] - 7, rr2 * 0.85, 0, Math.PI * 2); ctx.fill(); } }
+        ctx.fillStyle = K("#f08a1c"); ctx.fillRect(-13, 26, 26, 16);
+        ctx.fillStyle = K("#c9650f"); ctx.fillRect(5, 26, 8, 16);
+        gar = [[-7.9, -34.5, -0.8, -29, 6.6, -37.7], [-12.3, -31.8, -4.7, -19.5, 14.5, -17.1], [-20, -9.2, -3.2, 0, 15.5, -15.5], [-22, 2.2, 0, 14, 21.6, 1.1]];
+        ctx.lineCap = "round";
+        for (gi = 0; gi < gar.length; gi++) {
+          ors = gar[gi];
+          ctx.strokeStyle = K("#ffd22e"); ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(ors[0], ors[1]); ctx.quadraticCurveTo(ors[2], ors[3], ors[4], ors[5]); ctx.stroke();
+          ctx.fillStyle = K("#f2891c");
+          for (t = 0.12; t < 0.95; t += 0.19) {
+            px = (1 - t) * (1 - t) * ors[0] + 2 * (1 - t) * t * ors[2] + t * t * ors[4]; py = (1 - t) * (1 - t) * ors[1] + 2 * (1 - t) * t * ors[3] + t * t * ors[5];
+            ctx.beginPath(); ctx.arc(px, py, 1.3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ors = [["#3b7dd8", 9.5, -25.8, 3.6], ["#e0384b", -9.2, -11.6, 3.6], ["#2d6a2a", 12.5, -4, 3.4], ["#ffc928", -12.5, 10, 3.8], ["#ffc928", 11.8, 17.3, 3.8]];
+        for (gi = 0; gi < ors.length; gi++) {
+          ctx.fillStyle = K("#1b3a7a"); ctx.fillRect(ors[gi][1] - 1.1, ors[gi][2] - ors[gi][3] - 2.2, 2.2, 2.4);
+          ctx.fillStyle = K(ors[gi][0]); ctx.beginPath(); ctx.arc(ors[gi][1], ors[gi][2], ors[gi][3], 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.beginPath(); ctx.arc(ors[gi][1] - 1.1, ors[gi][2] - 1.1, 0.9, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
         break;
       }
