@@ -2386,9 +2386,10 @@
     for (var q = 0; q < cuerpos.length; q++) {
       var vy = cuerpos[q].velocity.y;
       if (vy > GRAV_VMAX) Body.setVelocity(cuerpos[q], { x: cuerpos[q].velocity.x, y: GRAV_VMAX });
+      if (ev && !vs && Math.abs(cuerpos[q].velocity.x) > 4) Body.setVelocity(cuerpos[q], { x: cuerpos[q].velocity.x > 0 ? 4 : -4, y: cuerpos[q].velocity.y });
     }
     procesarPegas();
-    Engine.update(engine, DT * escala);
+    if (ev && !vs) { Engine.update(engine, DT * escala / 2); Engine.update(engine, DT * escala / 2); } else Engine.update(engine, DT * escala);
     if (descongelarYa) descongelar();
     seguirPegas();
     // asentado: amortigua el balanceo de las piezas que ya casi están quietas
