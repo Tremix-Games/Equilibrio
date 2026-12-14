@@ -207,12 +207,13 @@
   .ev-banco { width: 100%; padding: 12px 14px; margin-bottom: 4px; border-radius: 16px; background: linear-gradient(180deg, rgba(216,55,75,.22), rgba(47,158,107,.18)); border: 2px solid rgba(255,255,255,.28); text-align: center; font-size: 17px; line-height: 1.25; color: var(--ink); }
   .ev-banco b { color: var(--accent); font-family: var(--font-display); font-weight: 400; font-size: 22px; display: inline-flex; align-items: center; gap: 6px; }
   .compra .gal-ico { width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; }
-  .btn-tev { background: linear-gradient(180deg, #46c98a, #1f8a58) !important; color: #fff !important; border: 3px solid #ffd45c !important; box-shadow: 0 5px 0 #0f5535, 0 12px 26px rgba(47,158,107,.35) !important; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .btn-tev { background: linear-gradient(180deg, #46c98a, #1f8a58) !important; color: #fff !important; border: 3px solid #ffd45c !important; box-shadow: 0 5px 0 #0f5535, 0 12px 26px rgba(47,158,107,.35) !important; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap; }
   .btn-tev[hidden] { display: none; }
   .btn-tev::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(216,55,75,.55) 0 9px, transparent 9px 22px); pointer-events: none; mix-blend-mode: multiply; opacity: .55; }
   .btn-tev > * { position: relative; }
-  .btn-tev .tev-t { white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .btn-tev .modo-sub { color: rgba(255,255,255,.92) !important; flex-basis: 100%; text-align: center; }
+  .btn-tev { padding-left: 14px !important; padding-right: 14px !important; gap: 8px !important; }
+  .btn-tev .tev-t { font-size: 0.82em; letter-spacing: 0; white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .btn-tev .tev-n { padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,.35); font-size: 0.72em; font-variant-numeric: tabular-nums; }
   .btn-tev .nav-pto { position: absolute; top: 6px; right: 8px; }
   #evshop { background: radial-gradient(120% 60% at 50% 0%, rgba(216,55,75,.28), transparent 60%), radial-gradient(120% 60% at 50% 100%, rgba(47,158,107,.25), transparent 60%); }
   #evshop .titulo em { color: #ff8a97; }
@@ -699,7 +700,7 @@
     <div class="ev-chip" id="evChip" hidden></div>
     <div class="menu-col">
       <button class="btn" id="btnJugar" data-foco><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jugar</button>
-      <button class="btn btn-tev" id="btnTiendaEv" hidden><span class="gal-ico"></span><span class="tev-t">Tienda de Navidad</span><i class="nav-pto" id="ptoEv" hidden></i><span class="modo-sub" id="tevSub">Cosméticos exclusivos</span></button>
+      <button class="btn btn-tev" id="btnTiendaEv" hidden><span class="gal-ico"></span><span class="tev-t">Tienda de Navidad</span><span class="tev-n" id="tevN">0</span><i class="nav-pto" id="ptoEv" hidden></i></button>
       <button class="btn-sec" id="btnMis" hidden><span class="insignia" id="insMis" hidden>0</span></button>
       <button class="btn-sec" id="btnRank" hidden></button>
       <button class="btn-sec" id="btnTienda" hidden></button>
@@ -816,7 +817,7 @@
   <div class="overlay con-nav" id="misiones" hidden>
     <h2 class="titulo" style="font-size:clamp(34px,10vw,44px)">Mis<em>iones</em></h2>
     <div class="saldo"><span class="moneda"></span><span id="saldoMis">0</span><small>monedas</small></div>
-    <div class="tabs" role="tablist"><button class="tab" id="tabMis" role="tab" aria-selected="true">Diarias<span class="insignia" id="insTabMis" hidden>0</span></button><button class="tab" id="tabLog" role="tab" aria-selected="false">Logros<span class="insignia" id="insTabLog" hidden>0</span></button></div>
+    <div class="tabs" role="tablist"><button class="tab" id="tabMis" role="tab" aria-selected="true">Diarias<span class="insignia" id="insTabMis" hidden>0</span></button><button class="tab" id="tabLog" role="tab" aria-selected="false">Logros<span class="insignia" id="insTabLog" hidden>0</span></button><button class="tab" id="tabEv" role="tab" aria-selected="false" hidden>Evento<span class="insignia" id="insTabEv" hidden>0</span></button></div>
     <div class="lista-tienda" id="listaMis"></div>
     <button class="btn btn-volver-nav" id="btnVolverM" data-foco>Volver</button>
   </div>
@@ -1539,7 +1540,7 @@
   function actualizarMenuTxt() {
     elMejorMenu.innerHTML = mejor > 0 ? "Récord <b>" + fmt(mejor) + " m</b>" : "Todavía sin récord";
     var tm = document.getElementById("topMon"); if (tm) tm.textContent = tienda.m.toLocaleString("es-AR");
-    var tev = document.getElementById("tevSub"); if (tev) tev.textContent = "Tenés " + ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR") + " galletas";
+    var tev = document.getElementById("tevN"); if (tev) tev.textContent = ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR");
     var tg = document.getElementById("topGal"); if (tg) tg.textContent = ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR");
   }
   function actualizarVidas() { elChipVida.hidden = vidas <= 0; elVidas.textContent = vidas; }
@@ -2025,11 +2026,11 @@
   }
   function pendMis() { var n = 0; for (var i = 0; i < mis.m.length; i++) if (mis.m[i].p >= mis.m[i].n && !mis.m[i].c) n++; return n; }
   function pendLog() { var n = 0; for (var i = 0; i < LOGROS.length; i++) if (statLogro(LOGROS[i].k) >= LOGROS[i].m && !mis.lg[LOGROS[i].id]) n++; return n; }
-  function pendientes() { return pendMis() + pendLog(); }
+  function pendientes() { return pendMis() + pendLog() + evPend(); }
   function ponerInsignia(id, n) { var e = document.getElementById(id); if (e) { e.hidden = n === 0; e.textContent = n; } }
   function insignias() {
-    var a = pendMis(), l = pendLog();
-    ponerInsignia("insMis", a + l); ponerInsignia("insMisFin", a + l); ponerInsignia("insTabMis", a); ponerInsignia("insTabLog", l);
+    var a = pendMis(), l = pendLog(), ve = evPend();
+    ponerInsignia("insMis", a + l + ve); ponerInsignia("insMisFin", a + l + ve); ponerInsignia("insTabMis", a); ponerInsignia("insTabLog", l); ponerInsignia("insTabEv", ve);
   }
   function misEv(tipo, n) {
     misDia();
@@ -2046,15 +2047,18 @@
   }
   function hMis() { return Math.max(0, Math.floor((new Date(new Date().setHours(24, 0, 0, 0)) - new Date()) / 60000)); }
   var misTab = "mis", elMis = document.getElementById("misiones"), elListaMis = document.getElementById("listaMis"), volverM = "menu";
+  var filaGal = false;
   function fila(titulo, desc, p, n, r, hecha, cobrada, attr, esAlt) {
     var pct = Math.min(100, Math.round(p / n * 100)), pt = esAlt ? fmt(Math.min(p, n)) : Math.min(Math.floor(p), n);
     return '<div class="mejora' + (hecha ? " hecha" : "") + (cobrada ? " cobrada" : "") + '"><div class="mejora-txt"><b>' + titulo + '</b><span>' + desc + '</span>' +
       '<div class="barra"><i style="width:' + pct + '%"></i></div><div class="prog"><span>' + pt + ' / ' + n + '</span></div></div>' +
-      '<button class="btn-sec compra" ' + attr + (hecha && !cobrada ? "" : " disabled") + '>' + (cobrada ? "✓" : '<span class="moneda"></span>' + (hecha ? "Cobrar " : "") + "+" + r) + '</button></div>';
+      '<button class="btn-sec compra" ' + attr + (hecha && !cobrada ? "" : " disabled") + '>' + (cobrada ? "✓" : (filaGal ? '<span class="gal-ico"></span>' : '<span class="moneda"></span>') + (hecha ? "Cobrar " : "") + "+" + r) + '</button></div>';
   }
   function renderMis() {
     misDia();
     document.getElementById("saldoMis").textContent = tienda.m;
+    if (misTab === "ev" && !eventoActivo()) misTab = "mis";
+    if (misTab === "ev") { renderMisEv(); return; }
     var h = "", i;
     if (misTab === "mis") {
       var mn = hMis();
@@ -2093,12 +2097,14 @@
     misTab = t;
     document.getElementById("tabMis").setAttribute("aria-selected", t === "mis" ? "true" : "false");
     document.getElementById("tabLog").setAttribute("aria-selected", t === "logros" ? "true" : "false");
+    document.getElementById("tabEv").setAttribute("aria-selected", t === "ev" ? "true" : "false");
     renderMis();
   }
   function registrarPartida(gan) {
     if (drops > 0) misEv("partidas", 1);
     if (gan > 0) misEv("monedas", gan);
     misEv("alt", puntaje);
+    if (ev && !vs) { if (drops > 0) evMisEv("partidas", 1); evMisEv("alt", puntaje); }
     if (window.RANKAPI && !(ev && !vs)) RANKAPI.registrar(puntaje, drops, Math.round((Date.now() - runT0) / 1000));
   }
 
@@ -2377,6 +2383,7 @@
     Composite.add(engine.world, b);
     cuerpos.push(b);
     if (cur.pega) misEv("hab", 1);
+    evMisPieza((def.orig || def).id);
     cur = null; drops++; tSpawn = 0.75; misEv("piezas", 1);
     if (vs) vsSoltado();
     sfx.soltar();
@@ -2570,6 +2577,7 @@
     var on = eventoActivo(), d = evDias();
     var b = document.getElementById("btnEvento"), c = document.getElementById("evChip");
     if (b) b.hidden = !on;
+    var tbe = document.getElementById("tabEv"); if (tbe) { tbe.hidden = !on; if (!on && misTab === "ev") misTab = "mis"; }
     var bte = document.getElementById("btnTiendaEv"); if (bte) bte.hidden = !on;
     var tgc = document.getElementById("topG"); if (tgc) tgc.hidden = !on;
     if (c) { c.hidden = !on; c.textContent = "Navidad · " + (d === 0 ? "¡último día!" : d === 1 ? "queda 1 día" : "quedan " + d + " días"); }
@@ -2644,6 +2652,98 @@
     }
     if (id === "bolsa") evMsg = "¡Listo! +" + EV_BOLSA.monedas + " monedas.";
     sfx.nuevo(); guardarTienda(); renderEvTienda(); actualizarMenuTxt(); insignias();
+  });
+
+  // ---------- Misiones de evento (premio: galletas de jengibre) ----------
+  // Economía: diarias 25/40/70 + bonus 50 (= 185 por día completo) y metas únicas por 1.540 en total.
+  var EV_MIS_R = [25, 40, 70], EV_BONUS = 50;
+  var EV_MIS_TIPOS = {
+    partidas: { txt: function (n) { return "Jugá " + n + (n === 1 ? " partida" : " partidas") + " en el evento"; }, m: [1, 2, 3] },
+    piezas:   { txt: function (n) { return "Soltá " + n + " piezas en el evento"; }, m: [10, 20, 35] },
+    alt:      { txt: function (n) { return "Llegá a " + n + " m en el evento"; }, max: true },
+    galleta:  { txt: function (n) { return "Soltá " + n + " galletas de jengibre"; }, m: [2, 4, 6] }
+  };
+  var EV_LOGROS = [
+    { id: "e1", g: "Partidas del evento", n: "Espíritu navideño", d: "Jugá 3 partidas en el evento", k: "partidas", m: 3, r: 40 },
+    { id: "e2", n: "Elfo ayudante", d: "Jugá 10 partidas en el evento", k: "partidas", m: 10, r: 100 },
+    { id: "e3", n: "Ayudante de Papá Noel", d: "Jugá 25 partidas en el evento", k: "partidas", m: 25, r: 250 },
+    { id: "e4", g: "Piezas del evento", n: "Envolvedor", d: "Soltá 40 piezas en el evento", k: "piezas", m: 40, r: 40 },
+    { id: "e5", n: "Taller completo", d: "Soltá 150 piezas en el evento", k: "piezas", m: 150, r: 100 },
+    { id: "e6", n: "Fábrica de juguetes", d: "Soltá 400 piezas en el evento", k: "piezas", m: 400, r: 250 },
+    { id: "e7", g: "Altura en el evento", n: "Nevada suave", d: "Llegá a 10 m en el evento", k: "alt", m: 10, r: 60 },
+    { id: "e8", n: "Ventisca", d: "Llegá a 20 m en el evento", k: "alt", m: 20, r: 150 },
+    { id: "e9", n: "Tormenta polar", d: "Llegá a 30 m en el evento", k: "alt", m: 30, r: 300 },
+    { id: "e10", g: "Constancia", n: "Misionero", d: "Completá 10 misiones de evento", k: "cumplidas", m: 10, r: 150 },
+    { id: "e11", n: "Panadero", d: "Soltá 25 galletas de jengibre", k: "galleta", m: 25, r: 100 }
+  ];
+  function evMi() { var st = evSt(); if (!st.mi) st.mi = { dia: "", d: [], bonus: 0, lg: {}, st: {} }; return st.mi; }
+  function evMiDia() {
+    var m = evMi(), hoy = diaClave();
+    if (m.dia === hoy) return m;
+    m.dia = hoy; m.bonus = 0;
+    var r = rng(semilla("ev" + hoy)), tipos = ["partidas", "piezas", "alt", "galleta"], i, j, t, dif = [0, 1, 2], base = Math.max(8, Math.round(evSt().mejor)), out = [], tp, d, n;
+    for (i = tipos.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = tipos[i]; tipos[i] = tipos[j]; tipos[j] = t; }
+    for (i = 2; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = dif[i]; dif[i] = dif[j]; dif[j] = t; }
+    for (i = 0; i < 3; i++) {
+      tp = tipos[i]; d = dif[i];
+      n = tp === "alt" ? Math.max(4, Math.round(base * [0.5, 0.75, 0.95][d])) : EV_MIS_TIPOS[tp].m[d];
+      out.push({ t: tp, n: n, r: EV_MIS_R[d], p: 0, c: 0 });
+    }
+    out.sort(function (a, b) { return a.r - b.r; });
+    m.d = out; guardarTienda();
+    return m;
+  }
+  function evStat(k) { var s = evMi().st; return s[k] | 0; }
+  function evPend() {
+    if (!eventoActivo()) return 0;
+    var m = evMiDia(), n = 0, i;
+    for (i = 0; i < m.d.length; i++) if (m.d[i].p >= m.d[i].n && !m.d[i].c) n++;
+    for (i = 0; i < EV_LOGROS.length; i++) if (evStat(EV_LOGROS[i].k) >= EV_LOGROS[i].m && !m.lg[EV_LOGROS[i].id]) n++;
+    return n;
+  }
+  function evMisEv(tipo, n) {
+    if (!(ev && !vs) || !eventoActivo()) return;
+    var m = evMiDia(), i, q, era;
+    for (i = 0; i < m.d.length; i++) {
+      q = m.d[i]; if (q.t !== tipo || q.c) continue;
+      era = q.p >= q.n;
+      q.p = EV_MIS_TIPOS[tipo].max ? Math.max(q.p, n) : q.p + n;
+      if (!era && q.p >= q.n && estado === "juego") aviso("Misión de evento cumplida ✓");
+    }
+    if (tipo === "alt") m.st.alt = Math.max(m.st.alt | 0, Math.floor(n)); else m.st[tipo] = (m.st[tipo] | 0) + n;
+    guardarTienda(); insignias();
+  }
+  function evMisPieza(id) { evMisEv("piezas", 1); if (id === "galleta") evMisEv("galleta", 1); }
+  function renderMisEv() {
+    var m = evMiDia(), h = "", i, q, l, mn = hMis(), todas = m.d.every(function (x) { return x.c; });
+    h += '<div class="ev-banco">Tus galletas <b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b></div>';
+    h += '<div class="reloj"><span>Nuevas misiones en <b>' + Math.floor(mn / 60) + ' h ' + ("0" + (mn % 60)).slice(-2) + ' min</b></span></div>';
+    filaGal = true;
+    for (i = 0; i < m.d.length; i++) { q = m.d[i]; h += fila(EV_MIS_TIPOS[q.t].txt(q.n), "Misión de evento del día", q.p, q.n, q.r, q.p >= q.n, !!q.c, 'data-evm="' + i + '"', q.t === "alt"); }
+    h += '<div class="mejora' + (m.bonus ? " cobrada hecha" : "") + '"><div class="mejora-txt"><b>Bonus del día</b><span>' + (todas ? "¡Completaste las tres!" : "Cobrá las tres misiones para llevártelo.") + '</span></div>' +
+      '<button class="btn-sec compra" disabled>' + (m.bonus ? "✓" : '<span class="gal-ico"></span>+' + EV_BONUS) + '</button></div>';
+    for (i = 0; i < EV_LOGROS.length; i++) {
+      l = EV_LOGROS[i];
+      if (l.g) h += '<div class="sec-tienda">' + l.g + '</div>';
+      h += fila(l.n, l.d, evStat(l.k), l.m, l.r, evStat(l.k) >= l.m, !!m.lg[l.id], 'data-evl="' + l.id + '"', false);
+    }
+    filaGal = false;
+    elListaMis.innerHTML = h;
+    insignias();
+  }
+  elListaMis.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-evm], button[data-evl]") : null; if (!b) return;
+    var m = evMiDia(), st = evSt(), i, l;
+    if (b.hasAttribute("data-evm")) {
+      var q = m.d[+b.getAttribute("data-evm")]; if (!q || q.c || q.p < q.n) return;
+      q.c = 1; st.g = (st.g | 0) + q.r; m.st.cumplidas = (m.st.cumplidas | 0) + 1;
+      if (!m.bonus && m.d.every(function (x) { return x.c; })) { m.bonus = 1; st.g += EV_BONUS; }
+    } else {
+      var id = b.getAttribute("data-evl");
+      for (i = 0; i < EV_LOGROS.length; i++) { l = EV_LOGROS[i]; if (l.id === id && !m.lg[id] && evStat(l.k) >= l.m) { m.lg[id] = 1; st.g = (st.g | 0) + l.r; break; } }
+      if (!m.lg[id]) return;
+    }
+    guardarTienda(); sfx.nuevo(); renderMisEv(); actualizarMenuTxt();
   });
   function dibujarNavidad(sh) {
     var off = 0.35 * (-camTop - TORRE_PANTALLA), t = performance.now() / 1000, i, x, y, by = H - 6 + off;
@@ -4216,6 +4316,7 @@
   clic(document.getElementById("btnVolverM"), function () { mostrar(volverM); actualizarMenuTxt(); });
   clic(document.getElementById("tabMis"), function () { setTabMis("mis"); });
   clic(document.getElementById("tabLog"), function () { setTabMis("logros"); });
+  clic(document.getElementById("tabEv"), function () { setTabMis("ev"); });
   elListaMis.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-mis], button[data-log]") : null;
     if (!b) return;
