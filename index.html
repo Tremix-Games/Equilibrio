@@ -218,6 +218,7 @@
   #evshop { background: radial-gradient(120% 60% at 50% 0%, rgba(216,55,75,.28), transparent 60%), radial-gradient(120% 60% at 50% 100%, rgba(47,158,107,.25), transparent 60%); }
   #evshop .titulo em { color: #ff8a97; }
   .ev-ok { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(47,158,107,.35); border: 1px solid rgba(255,255,255,.3); font-size: 14px; font-weight: 700; color: #eafff3; }
+  .monedas-hud.ev-gal .moneda { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath d='M20 18V28M20 20L7 23M20 20L33 23M16 28L12 36M24 28L28 36' stroke='%238a5a2b' stroke-width='9'/%3E%3Cpath d='M20 18V28M20 20L7 23M20 20L33 23M16 28L12 36M24 28L28 36' stroke='%23d19a5c' stroke-width='6'/%3E%3C/g%3E%3Ccircle cx='20' cy='10' r='8.5' fill='%238a5a2b'/%3E%3Ccircle cx='20' cy='10' r='6.5' fill='%23d19a5c'/%3E%3Ccircle cx='17.5' cy='9' r='1.2' fill='%234a2a12'/%3E%3Ccircle cx='22.5' cy='9' r='1.2' fill='%234a2a12'/%3E%3Cpath d='M17 12q3 2.4 6 0' stroke='%234a2a12' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='21' r='1.5' fill='%23d8374b'/%3E%3Ccircle cx='20' cy='26' r='1.5' fill='%232f9e6b'/%3E%3C/svg%3E") center / contain no-repeat; box-shadow: none; border-radius: 0; width: 1.35em; height: 1.35em; }
   .compra.ev-req { font-size: 13px; line-height: 1.1; }
 
   /* ---- barra de navegación inferior ---- */
@@ -1504,6 +1505,7 @@
   function nivel(id) { return vs ? 0 : (tienda.n[id] || 0); }
   function bloqueada(m) { return !!m.req && (tienda.mm | 0) < m.req && !(tienda.n[m.id] > 0); }
   function cobrar() {
+    if (ev && !vs) return 0;   // en el evento se ganan galletas, no monedas
     var g = Math.round(puntaje * 10 + drops);
     if (g > 0) { tienda.m += g; guardarTienda(); }
     return g;
@@ -2235,12 +2237,12 @@
   var elMonHud = document.getElementById("monedasHud"), elMonTotal = document.getElementById("monTotal"), elMonGana = document.getElementById("monGana"), monKey = "";
   function actualizarMonedas() {
     var jugando = estado === "juego" || estado === "pausa" || estado === "cayendo" || estado === "oferta";
-    var gana = jugando ? Math.round(puntaje * 10 + drops) : 0;
-    var key = tienda.m + "|" + gana;
+    var esEv = ev && !vs, gana = jugando ? (esEv ? Math.floor(puntaje * EV_GAL_POR_M) : Math.round(puntaje * 10 + drops)) : 0;
+    var key = (esEv ? "g" + evGal() : tienda.m) + "|" + gana;
     if (key === monKey) return;
     var sube = gana > 0 && monKey !== "" && gana > (parseInt(monKey.split("|")[1], 10) || 0);
     monKey = key;
-    elMonTotal.textContent = tienda.m;
+    elMonTotal.textContent = esEv ? evGal() : tienda.m; elMonHud.classList.toggle("ev-gal", esEv);
     elMonGana.textContent = gana > 0 ? "+" + gana : "";
     if (sube) { elMonHud.classList.remove("sube"); void elMonHud.offsetWidth; elMonHud.classList.add("sube"); }
   }
@@ -2528,7 +2530,7 @@
     else { document.getElementById("evRec").hidden = true; if (puntaje > mejor) { mejor = puntaje; guardarMejor(mejor); } }
     elFinalNum.innerHTML = fmt(puntaje) + "<small>m</small>";
     var gan = cobrar(); registrarPartida(gan);
-    elGan.innerHTML = '<span class="moneda"></span><span>+<b>' + gan + '</b> monedas · total <b>' + tienda.m + '</b></span>';
+    if (esEv) elGan.innerHTML = ""; else elGan.innerHTML = '<span class="moneda"></span><span>+<b>' + gan + '</b> monedas · total <b>' + tienda.m + '</b></span>';
     elRecord.textContent = nuevo ? "¡Nuevo récord" + (esEv ? " del evento!" : "!") : (refM > 0 ? (esEv ? "Tu récord del evento: " : "Tu récord: ") + fmt(refM) + " m" : "");
     if (esEv) evFin();
     mostrar("fin");
@@ -2581,7 +2583,7 @@
     var bte = document.getElementById("btnTiendaEv"); if (bte) bte.hidden = !on;
     var tgc = document.getElementById("topG"); if (tgc) tgc.hidden = !on;
     if (c) { c.hidden = !on; c.textContent = "Navidad · " + (d === 0 ? "¡último día!" : d === 1 ? "queda 1 día" : "quedan " + d + " días"); }
-    var m = document.getElementById("evSub"); if (m) m.textContent = "Mapa nevado · mejor: " + fmt(evSt().mejor) + " m";
+    var m = document.getElementById("evSub"); if (m) var sg = evSig(); m.textContent = "Mejor " + fmt(evSt().mejor) + " m" + (sg ? " · a " + sg.m + " m: " + sg.n : " · ¡todas las recompensas!");
     var b1 = document.getElementById("btn1v1"); if (b1 && window.VS1) b1.hidden = !VS1.disponible();
   }
   function evFin() {
@@ -2621,6 +2623,7 @@
   }
   function renderEvTienda() {
     var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small>' + (evMsg ? '<div class="ev-ok">' + evMsg + '</div>' : '') + '</div>', i, q, it, btn, bol;
+    h += evRecHtml();
     for (i = 0; i < EV_TIENDA.length; i++) {
       q = EV_TIENDA[i];
       if (q.id === "bolsa") {
@@ -2745,6 +2748,18 @@
     }
     guardarTienda(); sfx.nuevo(); renderMisEv(); actualizarMenuTxt();
   });
+  function evSig() { for (var i = 0; i < REC_EV.length; i++) if (!tienda.c.own[REC_EV[i].id]) return REC_EV[i]; return null; }
+  function evCatDe(id) { for (var c in COSM) for (var i = 0; i < COSM[c].items.length; i++) if (COSM[c].items[i].id === id) return c; return "piezas"; }
+  function evRecHtml() {
+    var h = '<div class="sec-tienda">Recompensas por altura</div>', i, r, c, it, p, pct, ok;
+    for (i = 0; i < REC_EV.length; i++) {
+      r = REC_EV[i]; c = evCatDe(r.id); it = itemCosm(c, r.id); ok = !!tienda.c.own[r.id];
+      p = Math.min(evSt().mejor, r.m); pct = ok ? 100 : Math.round(p / r.m * 100);
+      h += '<div class="mejora' + (ok ? " hecha cobrada" : "") + '"><span class="muestra" style="' + muestraCss(c, it) + '"></span><div class="mejora-txt"><b>' + COSM[c].nombre + " · " + it.n + '</b><span>Llegá a ' + r.m + ' m en una partida de evento</span>' +
+        '<div class="barra"><i style="width:' + pct + '%"></i></div><div class="prog"><span>' + fmt(p) + ' / ' + r.m + ' m</span></div></div><button class="btn-sec compra" disabled>' + (ok ? "✓ Tuya" : r.m + " m") + '</button></div>';
+    }
+    return h + '<div class="sec-tienda">Con galletas</div>';
+  }
   function dibujarNavidad(sh) {
     var off = 0.35 * (-camTop - TORRE_PANTALLA), t = performance.now() / 1000, i, x, y, by = H - 6 + off;
     ctx.fillStyle = "#fff";
@@ -4914,7 +4929,7 @@
   window.__tituloEq = vsTituloNom;
   window.VS1 = { disponible: function () { return !window.__PORTAL && !!rtUrl() && typeof WebSocket !== "undefined"; }, buscar: buscar, stat: vsStatTxt };
   clic(document.getElementById("btnCasual"), function () { ev = false; comenzar(); });
-  clic(document.getElementById("btnEvento"), function () { ev = true; comenzar(); });
+  clic(document.getElementById("btnEvento"), function () { ev = true; comenzar(); setTimeout(function () { var sg = evSig(); if (sg && estado === "juego") aviso("Llegá a " + sg.m + " m y ganá: " + sg.n); }, 1200); });
   clic(document.getElementById("btn1v1"), buscar);
   vsStatTxt();
   clic(document.getElementById("btnModoVolver"), function () { mostrar("menu"); });
