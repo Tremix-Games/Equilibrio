@@ -767,6 +767,7 @@
 
   <div class="overlay" id="evshop" hidden>
     <h2 class="titulo" style="font-size:clamp(30px,9vw,40px)">Tienda de <em>Navidad</em></h2>
+    <div class="tabs sub-tabs" id="evTabs" role="tablist"></div>
     <div class="lista-tienda" id="listaEv"></div>
     <button class="btn" id="btnVolverEv" data-foco>Volver</button>
   </div>
@@ -2583,7 +2584,7 @@
     var bte = document.getElementById("btnTiendaEv"); if (bte) bte.hidden = !on;
     var tgc = document.getElementById("topG"); if (tgc) tgc.hidden = !on;
     if (c) { c.hidden = !on; c.textContent = "Navidad · " + (d === 0 ? "¡último día!" : d === 1 ? "queda 1 día" : "quedan " + d + " días"); }
-    var m = document.getElementById("evSub"); if (m) var sg = evSig(); m.textContent = "Mejor " + fmt(evSt().mejor) + " m" + (sg ? " · a " + sg.m + " m: " + sg.n : " · ¡todas las recompensas!");
+    var m = document.getElementById("evSub"); if (m) m.textContent = "Mapa nevado · Recompensas exclusivas";
     var b1 = document.getElementById("btn1v1"); if (b1 && window.VS1) b1.hidden = !VS1.disponible();
   }
   function evFin() {
@@ -2623,7 +2624,8 @@
   }
   function renderEvTienda() {
     var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small>' + (evMsg ? '<div class="ev-ok">' + evMsg + '</div>' : '') + '</div>', i, q, it, btn, bol;
-    h += evRecHtml();
+    document.getElementById("evTabs").innerHTML = '<button class="tab" role="tab" data-evt="gal" aria-selected="' + (evTab === "gal") + '">Galletas</button><button class="tab" role="tab" data-evt="alt" aria-selected="' + (evTab === "alt") + '">Por altura</button>';
+    if (evTab === "alt") { document.getElementById("listaEv").innerHTML = h + evRecHtml(); return; }
     for (i = 0; i < EV_TIENDA.length; i++) {
       q = EV_TIENDA[i];
       if (q.id === "bolsa") {
@@ -2748,18 +2750,23 @@
     }
     guardarTienda(); sfx.nuevo(); renderMisEv(); actualizarMenuTxt();
   });
+  var evTab = "gal";
   function evSig() { for (var i = 0; i < REC_EV.length; i++) if (!tienda.c.own[REC_EV[i].id]) return REC_EV[i]; return null; }
   function evCatDe(id) { for (var c in COSM) for (var i = 0; i < COSM[c].items.length; i++) if (COSM[c].items[i].id === id) return c; return "piezas"; }
   function evRecHtml() {
-    var h = '<div class="sec-tienda">Recompensas por altura</div>', i, r, c, it, p, pct, ok;
+    var h = '', i, r, c, it, p, pct, ok;
     for (i = 0; i < REC_EV.length; i++) {
       r = REC_EV[i]; c = evCatDe(r.id); it = itemCosm(c, r.id); ok = !!tienda.c.own[r.id];
       p = Math.min(evSt().mejor, r.m); pct = ok ? 100 : Math.round(p / r.m * 100);
       h += '<div class="mejora' + (ok ? " hecha cobrada" : "") + '"><span class="muestra" style="' + muestraCss(c, it) + '"></span><div class="mejora-txt"><b>' + COSM[c].nombre + " · " + it.n + '</b><span>Llegá a ' + r.m + ' m en una partida de evento</span>' +
         '<div class="barra"><i style="width:' + pct + '%"></i></div><div class="prog"><span>' + fmt(p) + ' / ' + r.m + ' m</span></div></div><button class="btn-sec compra" disabled>' + (ok ? "✓ Tuya" : r.m + " m") + '</button></div>';
     }
-    return h + '<div class="sec-tienda">Con galletas</div>';
+    return h;
   }
+  document.getElementById("evTabs").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-evt]"); if (!b) return;
+    evTab = b.getAttribute("data-evt"); evMsg = ""; renderEvTienda();
+  });
   function dibujarNavidad(sh) {
     var off = 0.35 * (-camTop - TORRE_PANTALLA), t = performance.now() / 1000, i, x, y, by = H - 6 + off;
     ctx.fillStyle = "#fff";
