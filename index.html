@@ -207,6 +207,16 @@
   .ev-banco { width: 100%; padding: 12px 14px; margin-bottom: 4px; border-radius: 16px; background: linear-gradient(180deg, rgba(216,55,75,.22), rgba(47,158,107,.18)); border: 2px solid rgba(255,255,255,.28); text-align: center; font-size: 17px; line-height: 1.25; color: var(--ink); }
   .ev-banco b { color: var(--accent); font-family: var(--font-display); font-weight: 400; font-size: 22px; display: inline-flex; align-items: center; gap: 6px; }
   .compra .gal-ico { width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; }
+  .btn-tev { background: linear-gradient(180deg, #46c98a, #1f8a58) !important; color: #fff !important; border: 3px solid #ffd45c !important; box-shadow: 0 5px 0 #0f5535, 0 12px 26px rgba(47,158,107,.35) !important; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .btn-tev[hidden] { display: none; }
+  .btn-tev::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(216,55,75,.55) 0 9px, transparent 9px 22px); pointer-events: none; mix-blend-mode: multiply; opacity: .55; }
+  .btn-tev > * { position: relative; }
+  .btn-tev .tev-t { white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .btn-tev .modo-sub { color: rgba(255,255,255,.92) !important; flex-basis: 100%; text-align: center; }
+  .btn-tev .nav-pto { position: absolute; top: 6px; right: 8px; }
+  #evshop { background: radial-gradient(120% 60% at 50% 0%, rgba(216,55,75,.28), transparent 60%), radial-gradient(120% 60% at 50% 100%, rgba(47,158,107,.25), transparent 60%); }
+  #evshop .titulo em { color: #ff8a97; }
+  .ev-ok { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(47,158,107,.35); border: 1px solid rgba(255,255,255,.3); font-size: 14px; font-weight: 700; color: #eafff3; }
   .compra.ev-req { font-size: 13px; line-height: 1.1; }
 
   /* ---- barra de navegación inferior ---- */
@@ -689,6 +699,7 @@
     <div class="ev-chip" id="evChip" hidden></div>
     <div class="menu-col">
       <button class="btn" id="btnJugar" data-foco><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jugar</button>
+      <button class="btn btn-tev" id="btnTiendaEv" hidden><span class="gal-ico"></span><span class="tev-t">Tienda de Navidad</span><i class="nav-pto" id="ptoEv" hidden></i><span class="modo-sub" id="tevSub">Cosméticos exclusivos</span></button>
       <button class="btn-sec" id="btnMis" hidden><span class="insignia" id="insMis" hidden>0</span></button>
       <button class="btn-sec" id="btnRank" hidden></button>
       <button class="btn-sec" id="btnTienda" hidden></button>
@@ -750,6 +761,12 @@
     <div class="interruptor" id="rowVib"><span id="lblVib">Vibración</span><button class="sw" id="swVib" role="switch" aria-checked="true" aria-labelledby="lblVib"></button></div>
     </div>
     <button class="btn" id="btnVolverAj" data-foco>Volver</button>
+  </div>
+
+  <div class="overlay" id="evshop" hidden>
+    <h2 class="titulo" style="font-size:clamp(30px,9vw,40px)">Tienda de <em>Navidad</em></h2>
+    <div class="lista-tienda" id="listaEv"></div>
+    <button class="btn" id="btnVolverEv" data-foco>Volver</button>
   </div>
 
   <div class="overlay con-nav" id="tienda" hidden>
@@ -1495,10 +1512,8 @@
     if (tiendaTab === "cosm") { renderCosm(); return; }
     var h = "", secs = [], cur = "", i;
     for (i = 0; i < MEJORAS.length; i++) { if (MEJORAS[i].sec) secs.push(MEJORAS[i].sec); }
-    var evOn = eventoActivo();
-    if (secs.indexOf(subMej) < 0 && !(evOn && subMej === "__ev")) subMej = secs[0];
-    ponerSubTabs(secs.map(function (x) { return [x, x]; }).concat(evOn ? [["__ev", "Evento"]] : []), subMej);
-    if (evOn && subMej === "__ev") { renderEvTienda(); return; }
+    if (secs.indexOf(subMej) < 0) subMej = secs[0];
+    ponerSubTabs(secs.map(function (x) { return [x, x]; }), subMej);
     for (i = 0; i < MEJORAS.length; i++) {
       var m = MEJORAS[i], nv = nivel(m.id), max = m.p.length, pips = "", bloq = bloqueada(m);
       if (m.sec) cur = m.sec;
@@ -1524,6 +1539,7 @@
   function actualizarMenuTxt() {
     elMejorMenu.innerHTML = mejor > 0 ? "Récord <b>" + fmt(mejor) + " m</b>" : "Todavía sin récord";
     var tm = document.getElementById("topMon"); if (tm) tm.textContent = tienda.m.toLocaleString("es-AR");
+    var tev = document.getElementById("tevSub"); if (tev) tev.textContent = "Tenés " + ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR") + " galletas";
     var tg = document.getElementById("topGal"); if (tg) tg.textContent = ((tienda.ev && tienda.ev.g) | 0).toLocaleString("es-AR");
   }
   function actualizarVidas() { elChipVida.hidden = vidas <= 0; elVidas.textContent = vidas; }
@@ -2554,6 +2570,7 @@
     var on = eventoActivo(), d = evDias();
     var b = document.getElementById("btnEvento"), c = document.getElementById("evChip");
     if (b) b.hidden = !on;
+    var bte = document.getElementById("btnTiendaEv"); if (bte) bte.hidden = !on;
     var tgc = document.getElementById("topG"); if (tgc) tgc.hidden = !on;
     if (c) { c.hidden = !on; c.textContent = "Navidad · " + (d === 0 ? "¡último día!" : d === 1 ? "queda 1 día" : "quedan " + d + " días"); }
     var m = document.getElementById("evSub"); if (m) m.textContent = "Mapa nevado · mejor: " + fmt(evSt().mejor) + " m";
@@ -2583,6 +2600,7 @@
     { id: "bolsa", n: "Bolsa de monedas", d: "Cambiá " + EV_BOLSA.gal + " galletas por " + EV_BOLSA.monedas + " monedas." },
     { id: "p-caramelo", cat: "piezas" }, { id: "g-aurora", cat: "grua" }, { id: "pl-trineo", cat: "plataforma" }, { id: "p-jengibre", cat: "piezas" }, { id: "pl-aurora", cat: "plataforma" }
   ];
+  var evMsg = "";
   function evGal() { return (evSt().g | 0); }
   function evAsequible() {
     var i, q, it;
@@ -2594,7 +2612,7 @@
     return false;
   }
   function renderEvTienda() {
-    var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small></div>', i, q, it, btn, bol;
+    var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small>' + (evMsg ? '<div class="ev-ok">' + evMsg + '</div>' : '') + '</div>', i, q, it, btn, bol;
     for (i = 0; i < EV_TIENDA.length; i++) {
       q = EV_TIENDA[i];
       if (q.id === "bolsa") {
@@ -2603,13 +2621,15 @@
         h += '<div class="mejora"><span class="muestra" style="background:radial-gradient(circle at 35% 35%,#ffe27a,#d9a621);border:2px solid #7a5210"></span><div class="mejora-txt"><b>' + q.n + '</b><span>' + q.d + ' (' + bol + '/' + EV_BOLSAS_MAX + ')</span></div>' + btn + '</div>';
       } else {
         it = itemCosm(q.cat, q.id);
-        btn = tienda.c.own[q.id] ? '<button class="btn-sec compra" disabled>Tuyo</button>' : '<button class="btn-sec compra" data-evbuy="' + q.id + '"' + (evGal() < it.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + it.gal + '</button>';
+        btn = tienda.c.own[q.id] ? (tienda.c.eq[q.cat] === q.id ? '<button class="btn-sec compra" disabled>Puesto</button>' : '<button class="btn-sec compra" data-evgo="' + q.cat + '|' + q.id + '">Equipar</button>') : '<button class="btn-sec compra" data-evbuy="' + q.id + '"' + (evGal() < it.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + it.gal + '</button>';
         h += '<div class="mejora"><span class="muestra" style="' + muestraCss(q.cat, it) + '"></span><div class="mejora-txt"><b>' + COSM[q.cat].nombre + " · " + it.n + '</b><span>' + it.d.replace(" Se compra en la tienda del evento.", "") + '</span></div>' + btn + '</div>';
       }
     }
-    elLista.innerHTML = h;
+    document.getElementById("listaEv").innerHTML = h;
   }
-  elLista.addEventListener("click", function (e) {
+  document.getElementById("listaEv").addEventListener("click", function (e) {
+    var go = e.target.closest && e.target.closest("button[data-evgo]");
+    if (go) { var gq = go.getAttribute("data-evgo").split("|"); tiendaTab = "cosm"; subCosm = gq[0]; abrirTienda("menu"); return; }
     var b = e.target.closest && e.target.closest("button[data-evbuy]"); if (!b || !eventoActivo()) return;
     var id = b.getAttribute("data-evbuy"), st = evSt(), it, q, i;
     if (id === "bolsa") {
@@ -2620,9 +2640,10 @@
       if (!q || tienda.c.own[id]) return;
       it = itemCosm(q.cat, id);
       if (it.id !== id || evGal() < it.gal) return;
-      st.g = evGal() - it.gal; tienda.c.own[id] = true; tienda.c.eq[q.cat] = id;
+      st.g = evGal() - it.gal; tienda.c.own[id] = true; evMsg = "¡Comprado! " + it.n + " ya está en Cosméticos para equipar.";
     }
-    sfx.nuevo(); guardarTienda(); renderTienda(); actualizarMenuTxt(); insignias();
+    if (id === "bolsa") evMsg = "¡Listo! +" + EV_BOLSA.monedas + " monedas.";
+    sfx.nuevo(); guardarTienda(); renderEvTienda(); actualizarMenuTxt(); insignias();
   });
   function dibujarNavidad(sh) {
     var off = 0.35 * (-camTop - TORRE_PANTALLA), t = performance.now() / 1000, i, x, y, by = H - 6 + off;
@@ -3783,7 +3804,7 @@
     if (tutoActivo) fase = -1.5;   // la grúa arranca desde un costado y pasa por el medio
     ajusteMusica();
   }
-  var vistas = { abandono: document.getElementById("abandono"), titulos: document.getElementById("titulos"), modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
+  var vistas = { evshop: document.getElementById("evshop"), abandono: document.getElementById("abandono"), titulos: document.getElementById("titulos"), modo: document.getElementById("modo"), buscando: document.getElementById("buscando"), vsfin: document.getElementById("vsfin"), oferta: document.getElementById("oferta"), menu: elMenu, ayuda: elAyuda, ajustes: elAjustes, tienda: elTienda, misiones: elMis, indice: elIndice, ranking: document.getElementById("ranking"), cuenta: document.getElementById("cuenta"), pausa: elPausa, fin: elFin };
   var volverT = "menu";
   var volverA = "menu";
   function mostrar(n) {
@@ -3800,7 +3821,7 @@
     var hay = false, c = false, t = false, i, it, cat;
     for (i = 0; i < MEJORAS.length; i++) { var nv = nivel(MEJORAS[i].id); if (!bloqueada(MEJORAS[i]) && nv < MEJORAS[i].p.length && tienda.m >= MEJORAS[i].p[nv]) { t = true; break; } }
     for (cat in COSM) { for (i = 0; i < COSM[cat].items.length; i++) { it = COSM[cat].items[i]; if (!posee(it) && !it.ev && tienda.m >= it.p) { c = true; break; } } if (c) break; }
-    document.getElementById("ptoTienda").hidden = !(t || (eventoActivo() && evAsequible())); document.getElementById("ptoCosm").hidden = !c;
+    document.getElementById("ptoTienda").hidden = !t; var pev = document.getElementById("ptoEv"); if (pev) pev.hidden = !(eventoActivo() && evAsequible()); document.getElementById("ptoCosm").hidden = !c;
     document.getElementById("ptoMis").hidden = pendientes() === 0;
   }
   function navAct(n) {
@@ -4202,6 +4223,8 @@
   });
   function abrirTienda(de) { volverT = de; elTienda.querySelector(".tabs").hidden = de === "menu"; if (de !== "menu") tiendaTab = "mejoras"; setTab(tiendaTab); mostrar("tienda"); }
   clic(document.getElementById("btnTienda"), function () { abrirTienda("menu"); });
+  clic(document.getElementById("btnTiendaEv"), function () { evMsg = ""; renderEvTienda(); mostrar("evshop"); });
+  clic(document.getElementById("btnVolverEv"), function () { mostrar("menu"); actualizarMenuTxt(); });
   clic(document.getElementById("btnTiendaFin"), function () { abrirTienda("fin"); });
   clic(document.getElementById("btnVolverT"), function () { mostrar(volverT); actualizarMenuTxt(); });
   elLista.addEventListener("click", function (e) {
