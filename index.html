@@ -1033,7 +1033,8 @@
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]],
       [[-22, 18], [-2, 18], [-3, 46], [-25, 46]], [[2, 18], [22, 18], [25, 46], [3, 46]]], GK.galleta) };   // contorno que se ve (con hueco entre piernas); la hitbox es la base plana
     RV.baston = BAST_V;
-    R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
+    RV.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];   // contorno que se ve (redonda)
+    R.bola = [[[-11, 27], [11, 27], [19, 19], [23, 4], [19, -11], [11, -19], [-11, -19], [-19, -11], [-23, 4], [-19, 19]], [[-5, -22], [5, -22], [5, -16], [-5, -16]]];   // hitbox: redonda con base plana, no rueda
     R.pino = SC([[[0, -44], [20, -20], [34, 28], [13, 42], [-13, 42], [-34, 28], [-20, -20]]], GK.pino);   // hitbox: un solo bloque convexo
     function TIER(ay, hw, by, n) {   // contorno con festones (visual): vértice arriba, base con ondas
       var o = [[0, ay], [hw, by]], r = hw / n, k, s, th, cx;
@@ -1043,7 +1044,8 @@
     RV.pino = SC([TIER(-44, 20, -22, 3), TIER(-30, 25, 0, 4), TIER(-12, 34, 25, 5), [[-13, 26], [13, 26], [13, 42], [-13, 42]]], GK.pino);
     RV.media = SC([[[-14, -34], [14, -34], [14, 6], [-14, 6]], [[-16, 0], [13, 0], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]], [[-16, -38], [16, -38], [16, -27], [-16, -27]]], GK.media);   // contorno que se ve
     R.media = SC([[[-16, -38], [16, -38], [16, 4], [-16, 4]], [[-16, 2], [13, 2], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]]], GK.media);   // hitbox: 2 bloques gruesos
-    R.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);
+    RV.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);   // contorno que se ve (ala fina del sombrero)
+    R.muneco = SC([[[-10, 30], [10, 30], [18, 23], [20, 10], [16, -3], [-16, -3], [-20, 10], [-18, 23]], C(0, -14, 14), [[-9, -40], [9, -40], [15, -22], [-15, -22]]], GK.muneco);   // hitbox: base plana (no rueda), sombrero como trapecio, sin ala de 4 px
     function area2(p) { var a = 0, i, q; for (i = 0; i < p.length; i++) { q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
     for (var i = 0; i < PIEZAS.length; i++) {
       var d = PIEZAS[i], raw = R[d.id];
