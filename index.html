@@ -2118,6 +2118,7 @@
     misEv("alt", puntaje);
     if (ev && !vs) { if (drops > 0) evMisEv("partidas", 1); evMisEv("alt", puntaje); }
     if (window.RANKAPI && !(ev && !vs)) RANKAPI.registrar(puntaje, drops, Math.round((Date.now() - runT0) / 1000));
+    else if (window.RANKAPI && RANKAPI.registrarEv && ev && !vs) RANKAPI.registrarEv(puntaje, drops, Math.round((Date.now() - runT0) / 1000));
   }
 
 
@@ -4068,7 +4069,9 @@
     function mejorLocal() { return parseFloat(ls("equilibrio-rk-mejor")) || 0; }
     function dia() { return new Date().toISOString().slice(0, 10); }
     function leerJ(k) { try { return JSON.parse(ls(k) || "null"); } catch (e) { return null; } }
-    var periodo = "all", enCurso = false;
+    var periodo = "all", enCurso = false, enCursoEv = false, abiertoEv = false;
+    function evAct() { return typeof eventoActivo === "function" && eventoActivo(); }
+    function evEd() { return "navidad-" + Math.floor(EVENTO.ini / 10000); }   // identifica esta edición del evento en el servidor
     var GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
     // ----- Sesión de Google (opcional, solo versión de GitHub): Supabase Auth por REST, sin librerías -----
     var goog = !!(sb && cfg.google && !window.__PORTAL), ses = goog ? leerJ("equilibrio-sesion") : null;
@@ -4253,6 +4256,23 @@
         })
         .catch(function () { enCurso = false; return false; });
     }
+    function enviarEv() {
+      var pend = leerJ("equilibrio-rk-evpend"), n = nombre();
+      if (!sb || !n || !pend || enCursoEv) return Promise.resolve(false);
+      enCursoEv = true;
+      return rpc("submit_ev_score", { p_uid: uid(), p_n: n, p_h: pend.h, p_d: pend.d, p_s: pend.s, p_e: evEd() })
+        .then(function (r) { enCursoEv = false; if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 429)) ls("equilibrio-rk-evpend", ""); return r.ok; })
+        .catch(function () { enCursoEv = false; return false; });
+    }
+    function registrarEv(alt, piezas, segs) {
+      if (!sb || !(alt > 0)) return;
+      var h = Math.round(alt * 10) / 10, k = "equilibrio-rk-evh-" + evEd();
+      if (h <= (parseFloat(ls(k)) || 0)) return;
+      ls(k, String(h));
+      var pend = leerJ("equilibrio-rk-evpend");
+      if (!pend || h > pend.h) ls("equilibrio-rk-evpend", JSON.stringify({ h: h, d: piezas | 0, s: segs | 0 }));
+      enviarEv();
+    }
     function registrar(alt, piezas, segs) {
       if (!base || !(alt > 0)) return;
       var h = Math.round(alt * 10) / 10;
@@ -4273,13 +4293,13 @@
       if (e.t) { var tt = document.createElement("small"); tt.className = "rk-t " + (window.__ttCls ? window.__ttCls(e.t) : ""); tt.textContent = e.t; nm.appendChild(tt); }
       li.appendChild(p); li.appendChild(nm); li.appendChild(al); return li;
     }
-    var TIT = { day: "de hoy", week: "de la semana", all: "del mundo" };
+    var TIT = { day: "de hoy", week: "de la semana", all: "del mundo", ev: "del evento" };
     function cargar() {
       var per = periodo, yo = uid(), elYo = document.getElementById("rkYo");
       subirTitulo(false);
       rkEst.textContent = "Cargando…"; lista.innerHTML = ""; elYo.hidden = true;
       var pide = sb
-        ? rpc("top_scores", { p_period: per, p_limit: 50, p_uid: uid() })
+        ? (per === "ev" ? rpc("top_ev", { p_ed: evEd(), p_limit: 50, p_uid: uid() }) : rpc("top_scores", { p_period: per, p_limit: 50, p_uid: uid() }))
         : fetch(fb + "/scores.json?orderBy=" + encodeURIComponent('"h"') + "&limitToLast=50");
       return pide.then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
         if (per !== periodo) return;
@@ -4289,9 +4309,9 @@
         arr.sort(function (a, b) { return b.h - a.h; });
         var estoy = false;
         arr.forEach(function (e, i) { if (e.mine) estoy = true; lista.appendChild(fila(e, i + 1, yo)); });
-        rkEst.textContent = arr.length ? "Top " + arr.length + " " + TIT[per] + (mejorLocal() ? " · tu mejor: " + fmt(mejorLocal()) + " m" : "") : "Todavía no hay puntajes " + TIT[per] + ". ¡Sé el primero!";
+        rkEst.textContent = arr.length ? "Top " + arr.length + " " + TIT[per] + ((per === "ev" ? (parseFloat(ls("equilibrio-rk-evh-" + evEd())) || 0) : mejorLocal()) ? " · tu mejor: " + fmt(per === "ev" ? (parseFloat(ls("equilibrio-rk-evh-" + evEd())) || 0) : mejorLocal()) + " m" : "") : "Todavía no hay puntajes " + TIT[per] + ". ¡Sé el primero!";
         if (sb && !estoy) {
-          rpc("my_rank", { p_uid: yo, p_period: per }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+          (per === "ev" ? rpc("my_ev_rank", { p_uid: yo, p_ed: evEd() }) : rpc("my_rank", { p_uid: yo, p_period: per })).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
             m = m && m[0]; if (!m || per !== periodo || m.rank === null) return;
             elYo.innerHTML = ""; var a = document.createElement("span"), b = document.createElement("b");
             a.textContent = "Estás #" + m.rank; b.textContent = fmt(+m.h) + " m"; elYo.appendChild(a); elYo.appendChild(b); elYo.hidden = false;
@@ -4299,11 +4319,17 @@
         }
       }).catch(function (e) { if (per === periodo) rkEst.textContent = "No se pudo cargar el ranking" + (typeof e === "number" ? " (error " + e + ")" : " (sin conexión o bloqueado)") + "."; });
     }
+    function tabsEv() {   // durante el evento la pestaña "Hoy" es el ranking del evento
+      var b = document.querySelector("#rkTabs button[data-p=day], #rkTabs button[data-p=ev]"); if (!b) return;
+      var on = evAct(); b.setAttribute("data-p", on ? "ev" : "day"); b.textContent = on ? "Evento" : "Hoy";
+      if (!on && periodo === "ev") periodo = "all";
+    }
     function marcarTab() {
+      tabsEv();
       var bs = document.querySelectorAll("#rkTabs button");
       for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-selected", bs[i].getAttribute("data-p") === periodo ? "true" : "false");
     }
-    function abrir() { inp.value = nombre(); marcarTab(); pintarCuenta(); mostrar("ranking"); cargar(); enviar(); }
+    function abrir() { tabsEv(); if (evAct() && !abiertoEv) { abiertoEv = true; periodo = "ev"; } inp.value = nombre(); marcarTab(); pintarCuenta(); mostrar("ranking"); cargar(); enviar(); enviarEv(); }
     function init() {
       if (!base) return;
       btn.hidden = false;
@@ -4334,10 +4360,10 @@
         ls("equilibrio-nombre", n); inp.value = n;
         rkEst.textContent = "Guardando…";
         var antes = sb ? rpc("set_name", { p_uid: uid(), p_n: n }).catch(function () {}) : Promise.resolve();
-        antes.then(function () { return enviar(); }).then(function () { cargar(); });
+        antes.then(function () { return enviar(); }).then(function () { return enviarEv(); }).then(function () { cargar(); });
       });
     }
-    return { registrar: registrar, init: init, uid: uid, nombre: nombre, cuenta: function () { return ses ? ses.id : uid(); }, titulo: function () { return subirTitulo(true); } };
+    return { registrar: registrar, registrarEv: registrarEv, init: init, uid: uid, nombre: nombre, cuenta: function () { return ses ? ses.id : uid(); }, titulo: function () { return subirTitulo(true); } };
   })();
   RANKAPI.init();
   clic(document.getElementById("btnVolverI"), function () { mostrar("menu"); });
