@@ -1025,12 +1025,14 @@
       }
       return o;
     }
-    R.baston = [[[-52, 0], [36, 0], [36, 13], [-52, 13]]].concat(ARC(36, -8, 8, 21, Math.PI / 2, -Math.PI / 2, 6));
+    var BAST_V = [[[-52, 0], [36, 0], [36, 13], [-52, 13]]].concat(ARC(36, -8, 8, 21, Math.PI / 2, -Math.PI / 2, 6));   // contorno que se ve (gancho curvo)
+    R.baston = [[[-52, 0], [32, 0], [32, 13], [-52, 13]], [[30, -29], [36, -29], [50.9, -22.9], [57, -8], [50.9, 6.9], [36, 13], [30, 13]]];   // hitbox: barra + un bloque convexo en el gancho
     R.galleta = SC([C(0, -30, 22), [[-18, -12], [18, -12], [22, 22], [25, 46], [-25, 46], [-22, 22]],
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]]], GK.galleta);
     var RV = { galleta: SC([C(0, -30, 22), [[-18, -12], [18, -12], [22, 22], [-22, 22]],
       [[-15, -10], [-40, -4], [-41, 6], [-36, 12], [-15, 12]], [[15, -10], [40, -4], [41, 6], [36, 12], [15, 12]],
       [[-22, 18], [-2, 18], [-3, 46], [-25, 46]], [[2, 18], [22, 18], [25, 46], [3, 46]]], GK.galleta) };   // contorno que se ve (con hueco entre piernas); la hitbox es la base plana
+    RV.baston = BAST_V;
     R.bola = [C(0, 4, 23), [[-5, -22], [5, -22], [5, -16], [-5, -16]]];
     R.pino = SC([[[0, -44], [20, -20], [34, 28], [13, 42], [-13, 42], [-34, 28], [-20, -20]]], GK.pino);   // hitbox: un solo bloque convexo
     function TIER(ay, hw, by, n) {   // contorno con festones (visual): vértice arriba, base con ondas
@@ -1039,7 +1041,8 @@
       o.push([-hw, by]); return o;
     }
     RV.pino = SC([TIER(-44, 20, -22, 3), TIER(-30, 25, 0, 4), TIER(-12, 34, 25, 5), [[-13, 26], [13, 26], [13, 42], [-13, 42]]], GK.pino);
-    R.media = SC([[[-14, -34], [14, -34], [14, 6], [-14, 6]], [[-16, 0], [13, 0], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]], [[-16, -38], [16, -38], [16, -27], [-16, -27]]], GK.media);
+    RV.media = SC([[[-14, -34], [14, -34], [14, 6], [-14, 6]], [[-16, 0], [13, 0], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]], [[-16, -38], [16, -38], [16, -27], [-16, -27]]], GK.media);   // contorno que se ve
+    R.media = SC([[[-16, -38], [16, -38], [16, 4], [-16, 4]], [[-16, 2], [13, 2], [30, 6], [40, 18], [40, 30], [34, 38], [-16, 38]]], GK.media);   // hitbox: 2 bloques gruesos
     R.muneco = SC([C(0, 10, 20), C(0, -14, 14), [[-9, -40], [9, -40], [9, -26], [-9, -26]], [[-15, -27], [15, -27], [15, -23], [-15, -23]]], GK.muneco);
     function area2(p) { var a = 0, i, q; for (i = 0; i < p.length; i++) { q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
     for (var i = 0; i < PIEZAS.length; i++) {
@@ -3523,7 +3526,7 @@
   }
   function elipse(x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
 
-  function clipE(def) { if (!def.partes) return; ctx.translate(def.ox, def.oy); ctx.beginPath(); trazarPartes(def); ctx.clip(); ctx.translate(-def.ox, -def.oy); }
+  function clipE(def) { if (!def.partes) return; var d0 = def.orig || def; ctx.translate(d0.ox, d0.oy); ctx.beginPath(); trazarPartes(d0); ctx.clip(); ctx.translate(-d0.ox, -d0.oy); }
   function arte(def) {
     var pid = equipado("piezas"), sk = skin(def), real = pid === "p-clasico" || pid === "p-pastel";
     function K(h) { return pid === "p-pastel" ? mezHex(h, "#ffffff", 0.4) : real ? h : rgbaHex(sk.s, 0.3); }
@@ -4560,6 +4563,15 @@
     for (i = 0; i < cuerpos.length; i++) for (j = i + 1; j < cuerpos.length; j++) {
       c = Matter.Collision.collides(cuerpos[i], cuerpos[j]);
       if (c && c.collided) r.push([cuerpos[i].plugin.def.id, cuerpos[j].plugin.def.id, +c.depth.toFixed(2)]);
+    }
+    return r;
+  };
+  window.__eqPenP = function () {   // solo pruebas: penetracion real entre PARTES (no entre contornos convexos)
+    var r = [], i, j, a, b, pa, pb, c, d;
+    for (i = 0; i < cuerpos.length; i++) for (j = i + 1; j < cuerpos.length; j++) {
+      a = cuerpos[i]; b = cuerpos[j]; d = 0;
+      for (pa = a.parts.length > 1 ? 1 : 0; pa < a.parts.length; pa++) for (pb = b.parts.length > 1 ? 1 : 0; pb < b.parts.length; pb++) { c = Matter.Collision.collides(a.parts[pa], b.parts[pb]); if (c && c.collided && c.depth > d) d = c.depth; }
+      if (d > 0) r.push([a.plugin.def.id, b.plugin.def.id, +d.toFixed(2)]);
     }
     return r;
   };
