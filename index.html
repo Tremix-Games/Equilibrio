@@ -1580,12 +1580,19 @@
   }
   function mundoDe(m) { var k = 0; for (var i = 0; i < MUNDOS.length; i++) if (m >= MUNDOS[i].h) k = i; return k; }
   var mundoRun = 0, elBanner = document.getElementById("mundoBanner"), bannerT = 0, elMundoChip = document.getElementById("mundoChip");
-  function chipMundo() { elMundoChip.textContent = (ev && !vs) ? "Evento · Navidad" : "Mundo " + (mundoRun + 1) + " · " + MUNDOS[mundoRun].n; }
+  function chipMundo() { elMundoChip.textContent = (ev && !vs) ? "Evento · " + (evLista()[mundoRun] || EV_MUNDOS[0]).n : "Mundo " + (mundoRun + 1) + " · " + MUNDOS[mundoRun].n; }
   function mostrarMundo(i) {
+    if (ev && !vs) {
+      var EW = evLista()[i] || EV_MUNDOS[0];
+      document.getElementById("mundoNum").textContent = "Mundo " + (EV_MUNDOS.indexOf(EW) + 1);
+      document.getElementById("mundoNom").textContent = EW.n;
+      document.getElementById("mundoNuevos").textContent = "Plataforma nueva · la altura sigue sumando";
+    } else {
     document.getElementById("mundoNum").textContent = "Mundo " + (i + 1);
     document.getElementById("mundoNom").textContent = MUNDOS[i].n;
     var nv = PIEZAS.filter(function (p) { return p.mundo === i; }).map(function (p) { return p.nombre; });
     document.getElementById("mundoNuevos").textContent = nv.length ? "Nuevos objetos: " + nv.join(" y ") : "";
+    }
     elBanner.hidden = false; elBanner.classList.remove("anim"); void elBanner.offsetWidth; elBanner.classList.add("anim");
     clearTimeout(bannerT); bannerT = setTimeout(function () { elBanner.hidden = true; }, 2600);
     sfx.nuevo(); vibrar([40, 60, 40]);
@@ -1595,13 +1602,25 @@
     if (estado !== "juego") return;
     for (var i = 0; i < cuerpos.length; i++) Composite.remove(engine.world, cuerpos[i]);
     cuerpos = []; pegarCola = []; snaps = [];
-    baseAlt = MUNDOS[mundoMax].h; topEstable = 0; altAct = baseAlt;
+    baseAlt = ((ev && !vs) ? evLista() : MUNDOS)[mundoMax].h; topEstable = 0; altAct = baseAlt;
     camTop = -TORRE_PANTALLA; camObj = camTop;
     actualizarHUD(true);
     aviso("¡Plataforma nueva!"); sfx.nuevo();
   }
   function revisarMundo(h) {
-    if (ev && !vs) return;
+    if (ev && !vs) {
+      var EL = evLista(), mj = 0, jj;
+      for (jj = 0; jj < EL.length; jj++) if (h >= EL[jj].h) mj = jj;
+      if (mj !== mundoRun) { mundoRun = mj; chipMundo(); }
+      if (mj > mundoMax) {
+        mundoMax = mj; dropsMundo = drops; mostrarMundo(mj); resetMundoT = 1.1;
+        if (algunaHab()) {
+          for (var id2 in HAB_USOS) usos[id2] = Math.max(usos[id2], HAB_USOS[id2][nivel(id2)]);
+          setTimeout(function () { aviso("¡Habilidades recargadas!"); }, 1400);
+        }
+      }
+      return;
+    }
     var mi = mundoDe(h);
     if (mi !== mundoRun) { mundoRun = mi; chipMundo(); }   // el mundo sigue a la altura actual
     if (mi > mundoMax) {
@@ -2582,6 +2601,16 @@
     return k >= EVENTO.ini && k <= EVENTO.fin;
   }
   function evSt() { if (!tienda.ev) tienda.ev = { mejor: 0 }; return tienda.ev; }
+  // Mundos del evento: al llegar a su altura se limpia la torre, arranca una plataforma nueva y la altura sigue sumando (igual que en el modo casual).
+  var EV_MUNDOS = [
+    { id: "bosque", n: "Bosque nevado", h: 0, top: [10, 27, 61], bot: [61, 127, 166] },
+    { id: "aldea", n: "Aldea nevada", h: 8, p: 150, top: [38, 28, 84], bot: [224, 142, 110] },
+    { id: "polo", n: "Polo Norte", h: 17, p: 300, top: [6, 40, 70], bot: [90, 200, 190] },
+    { id: "taller", n: "Taller de Papá Noel", h: 28, p: 500, top: [52, 12, 28], bot: [214, 92, 84] },
+    { id: "aurora", n: "Aurora boreal", h: 41, p: 800, top: [12, 10, 52], bot: [120, 70, 190] }
+  ];
+  function evMu() { var st = evSt(); if (!st.mu) st.mu = {}; return st.mu; }
+  function evLista() { var l = [EV_MUNDOS[0]], mu = evMu(), i; for (i = 1; i < EV_MUNDOS.length; i++) { if (!mu[EV_MUNDOS[i].id]) break; l.push(EV_MUNDOS[i]); } return l; }   // el primero siempre; los demás, si los compraste
   function evDias() {
     var d = new Date(), f = new Date(Math.floor(EVENTO.fin / 10000), Math.floor(EVENTO.fin / 100) % 100 - 1, EVENTO.fin % 100);
     return Math.max(0, Math.round((f - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000));
@@ -2632,6 +2661,15 @@
     }
     return false;
   }
+  function evMundosHtml() {
+    var h = "", i, w, own, btn, bloq;
+    for (i = 1; i < EV_MUNDOS.length; i++) {
+      w = EV_MUNDOS[i]; own = !!evMu()[w.id]; bloq = !own && i > 1 && !evMu()[EV_MUNDOS[i - 1].id];
+      btn = bloq ? '<button class="btn-sec compra" disabled>🔒</button>' : own ? '<button class="btn-sec compra" disabled>Tuyo ✓</button>' : '<button class="btn-sec compra" data-evbuy="mu-' + w.id + '"' + (evGal() < w.p ? " disabled" : "") + '><span class="gal-ico"></span>' + w.p + '</button>';
+      h += '<div class="mejora"><span class="muestra" style="background:linear-gradient(180deg,rgb(' + w.top.join(",") + '),rgb(' + w.bot.join(",") + '));border:2px solid #fff3"></span><div class="mejora-txt"><b>' + w.n + '</b><span>Plataforma nueva a los ' + w.h + ' m. ' + (bloq ? 'Primero desbloqueá ' + EV_MUNDOS[i - 1].n + '.' : 'La altura sigue sumando y se recargan tus habilidades.') + '</span></div>' + btn + '</div>';
+    }
+    return h;
+  }
   function renderEvTienda() {
     var h = '<div class="ev-banco">Tus galletas<br><b><span class="gal-ico"></span>' + evGal().toLocaleString("es-AR") + '</b><br><small>Ganás 20 por cada 10 m que subas en el modo evento</small>' + (evMsg ? '<div class="ev-ok">' + evMsg + '</div>' : '') + '</div>', i, q, it, btn, bol;
     document.getElementById("evTabs").innerHTML = '<button class="tab" role="tab" data-evt="gal" aria-selected="' + (evTab === "gal") + '">Galletas</button><button class="tab" role="tab" data-evt="alt" aria-selected="' + (evTab === "alt") + '">Por altura</button>';
@@ -2641,8 +2679,10 @@
       if (q.id === "bolsa") {
         bol = evSt().bolsas | 0;
         btn = bol >= EV_BOLSAS_MAX ? '<button class="btn-sec compra" disabled>Agotada</button>' : '<button class="btn-sec compra" data-evbuy="bolsa"' + (evGal() < EV_BOLSA.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + EV_BOLSA.gal + '</button>';
-        h += '<div class="mejora"><span class="muestra" style="background:radial-gradient(circle at 35% 35%,#ffe27a,#d9a621);border:2px solid #7a5210"></span><div class="mejora-txt"><b>' + q.n + '</b><span>' + q.d + ' (' + bol + '/' + EV_BOLSAS_MAX + ')</span></div>' + btn + '</div>';
+        h += '<div class="sec-tienda">Mundos del evento</div>' + evMundosHtml() + '<div class="sec-tienda">Bolsa de monedas</div>' +
+        '<div class="mejora"><span class="muestra" style="background:radial-gradient(circle at 35% 35%,#ffe27a,#d9a621);border:2px solid #7a5210"></span><div class="mejora-txt"><b>' + q.n + '</b><span>' + q.d + ' (' + bol + '/' + EV_BOLSAS_MAX + ')</span></div>' + btn + '</div>';
       } else {
+        if (i === 1) h += '<div class="sec-tienda">Cosméticos</div>';
         it = itemCosm(q.cat, q.id);
         btn = tienda.c.own[q.id] ? (tienda.c.eq[q.cat] === q.id ? '<button class="btn-sec compra" disabled>Puesto</button>' : '<button class="btn-sec compra" data-evgo="' + q.cat + '|' + q.id + '">Equipar</button>') : '<button class="btn-sec compra" data-evbuy="' + q.id + '"' + (evGal() < it.gal ? " disabled" : "") + '><span class="gal-ico"></span>' + it.gal + '</button>';
         h += '<div class="mejora"><span class="muestra" style="' + muestraCss(q.cat, it) + '"></span><div class="mejora-txt"><b>' + COSM[q.cat].nombre + " · " + it.n + '</b><span>' + it.d.replace(" Se compra en la tienda del evento.", "") + '</span></div>' + btn + '</div>';
@@ -2655,7 +2695,11 @@
     if (go) { var gq = go.getAttribute("data-evgo").split("|"); tiendaTab = "cosm"; subCosm = gq[0]; abrirTienda("menu"); return; }
     var b = e.target.closest && e.target.closest("button[data-evbuy]"); if (!b || !eventoActivo()) return;
     var id = b.getAttribute("data-evbuy"), st = evSt(), it, q, i;
-    if (id === "bolsa") {
+    if (id.indexOf("mu-") === 0) {
+      for (i = 1; i < EV_MUNDOS.length; i++) if ("mu-" + EV_MUNDOS[i].id === id) q = EV_MUNDOS[i];
+      if (!q || evMu()[q.id] || evGal() < q.p || (EV_MUNDOS.indexOf(q) > 1 && !evMu()[EV_MUNDOS[EV_MUNDOS.indexOf(q) - 1].id])) return;
+      st.g = evGal() - q.p; evMu()[q.id] = 1; evMsg = "¡Mundo desbloqueado! " + q.n + ": en el modo evento tenés plataforma nueva a los " + q.h + " m.";
+    } else if (id === "bolsa") {
       if ((st.bolsas | 0) >= EV_BOLSAS_MAX || evGal() < EV_BOLSA.gal) return;
       st.g = evGal() - EV_BOLSA.gal; st.bolsas = (st.bolsas | 0) + 1; tienda.m += EV_BOLSA.monedas;
     } else {
@@ -2818,7 +2862,16 @@
     var w = pesosMundo(alturaM), g = ctx.createLinearGradient(0, 0, 0, H), c0 = [0, 0, 0], c1 = [0, 0, 0], k;
     for (k = 0; k < MUNDOS.length; k++) for (var q = 0; q < 3; q++) { c0[q] += w[k] * MUNDOS[k].top[q]; c1[q] += w[k] * MUNDOS[k].bot[q]; }
     g.addColorStop(0, rgbA(c0)); g.addColorStop(1, rgbA(c1));
-    if (ev && !vs) { g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a1b3d"); g.addColorStop(1, "#3d7fa6"); }
+    if (ev && !vs) {
+      var EL2 = evLista(), e0 = [0, 0, 0], e1 = [0, 0, 0], ei, eq, ea, eb2, ew;
+      for (ei = 0; ei < EL2.length; ei++) {
+        ea = ei === 0 ? 1 : clamp((alturaM - (EL2[ei].h - BANDA)) / (2 * BANDA), 0, 1);
+        eb2 = ei === EL2.length - 1 ? 0 : clamp((alturaM - (EL2[ei + 1].h - BANDA)) / (2 * BANDA), 0, 1);
+        ew = Math.max(0, ea - eb2);
+        for (eq = 0; eq < 3; eq++) { e0[eq] += ew * EL2[ei].top[eq]; e1[eq] += ew * EL2[ei].bot[eq]; }
+      }
+      g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, rgbA(e0)); g.addColorStop(1, rgbA(e1));
+    }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     if (ev && !vs) dibujarNavidad(sh);
@@ -2936,7 +2989,7 @@
   var miniDib = false;
   function dibujarMini() {
     var bw = 56, s = 0.3, i, b;
-    var mi = Math.min(mundoMax, MUNDOS.length - 1), spanM = MUNDOS[mi + 1] ? MUNDOS[mi + 1].h - MUNDOS[mi].h : 14;
+    var MU = (ev && !vs) ? evLista() : MUNDOS, mi = Math.min(mundoMax, MU.length - 1), spanM = MU[mi + 1] ? MU[mi + 1].h - MU[mi].h : ((ev && !vs) ? 10 : 14);
     // la ventana llega hasta la meta del mundo o hasta la grúa (lo que esté más arriba); si no entra, se achica la escala
     var spanPx = spanM * PX_POR_M, topPx = Math.max(spanPx, -(camTop + RIEL_Y) + 16);
     s = Math.min(0.3, (H * 0.6 - 16) / topPx);
