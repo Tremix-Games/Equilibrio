@@ -4318,7 +4318,7 @@
         .catch(function () { enCursoEv = false; return false; });
     }
     function registrarEv(alt, piezas, segs) {
-      if (!sb || !(alt > 0)) return;
+      if (devOn() || !sb || !(alt > 0)) return;
       var h = Math.round(alt * 10) / 10, k = "equilibrio-rk-evh-" + evEd();
       if (h <= (parseFloat(ls(k)) || 0)) return;
       ls(k, String(h));
@@ -4327,7 +4327,7 @@
       enviarEv();
     }
     function registrar(alt, piezas, segs) {
-      if (!base || !(alt > 0)) return;
+      if (devOn() || !base || !(alt > 0)) return;
       var h = Math.round(alt * 10) / 10;
       if (h > mejorLocal()) ls("equilibrio-rk-mejor", String(h));
       var hoy = leerJ("equilibrio-rk-hoy");
@@ -4434,6 +4434,69 @@
   });
   function abrirTienda(de) { volverT = de; elTienda.querySelector(".tabs").hidden = de === "menu"; if (de !== "menu") tiendaTab = "mejoras"; setTab(tiendaTab); mostrar("tienda"); }
   clic(document.getElementById("btnTienda"), function () { abrirTienda("menu"); });
+
+  // ---------- Modo creador (herramientas del desarrollador) ----------
+  // Se activa una vez con ?creador=CLAVE y queda guardado en este navegador. Con el modo creador activo NO se envían puntajes a ningún ranking.
+  var DEV_CLAVE = "eq-8827fc021b72";
+  (function () {
+    try {
+      var q = /[?&]creador=([^&]*)/.exec(location.search);
+      if (q) {
+        if (q[1] === DEV_CLAVE) localStorage.setItem("equilibrio-dev", "1"); else if (q[1] === "0") localStorage.removeItem("equilibrio-dev");
+        history.replaceState(null, "", location.pathname + location.search.replace(/([?&])creador=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash);
+      }
+    } catch (e) {}
+  })();
+  function devOn() { try { return localStorage.getItem("equilibrio-dev") === "1"; } catch (e) { return false; } }
+  function devMontar() {
+    var css = document.createElement("style");
+    css.textContent = "#devBtn{position:fixed;left:6px;top:46%;z-index:9998;width:36px;height:36px;border-radius:50%;border:2px solid #ffc933;background:rgba(10,14,24,.85);color:#ffc933;font-size:18px;line-height:1;padding:0;opacity:.7}" +
+      "#devPanel{position:fixed;left:0;right:0;bottom:0;max-height:64vh;overflow:auto;z-index:9999;background:rgba(10,14,24,.97);border-top:3px solid #ffc933;border-radius:18px 18px 0 0;padding:12px 12px 18px;color:#fff;font:600 13px/1.3 system-ui,sans-serif}" +
+      "#devPanel h3{margin:0 0 6px;font-size:15px;color:#ffc933}#devPanel .dev-s{margin:10px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fa0c2}" +
+      "#devPanel .dev-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#devPanel .dev-b{padding:9px 6px;border-radius:10px;border:1px solid #3a4f78;background:#17233d;color:#fff;font:inherit}" +
+      "#devPanel .dev-b.pel{border-color:#e5384d;color:#ff9aa6}#devPanel select,#devPanel input{width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #3a4f78;background:#0d1527;color:#fff;font:inherit}#devPanel #devEst{color:#9fe3b9;margin-bottom:4px}";
+    document.head.appendChild(css);
+    var btn = document.createElement("button"); btn.id = "devBtn"; btn.textContent = "🛠"; btn.setAttribute("aria-label", "Modo creador");
+    var pan = document.createElement("div"); pan.id = "devPanel"; pan.hidden = true;
+    [btn, pan].forEach(function (e) { ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (t) { e.addEventListener(t, function (ev2) { ev2.stopPropagation(); }); }); });
+    function sec(t) { var d = document.createElement("div"); d.className = "dev-s"; d.textContent = t; pan.appendChild(d); }
+    function grid() { var g = document.createElement("div"); g.className = "dev-g"; pan.appendChild(g); return g; }
+    function est() {
+      var st = evSt();
+      document.getElementById("devEst").textContent = "Monedas " + tienda.m + " · Galletas " + (st.g | 0) + " · Mundo casual máx " + ((tienda.mm | 0) + 1) + " · Mundos evento " + evLista().length + "/" + EV_MUNDOS.length + " · Evento " + (eventoActivo() ? "activo" : "inactivo") + " · Estado " + estado;
+    }
+    function acc(g, txt, f, pel) {
+      var b = document.createElement("button"); b.className = "dev-b" + (pel ? " pel" : ""); b.textContent = txt;
+      b.addEventListener("click", function () { try { f(); guardarTienda(); renderTienda(); actualizarMenuTxt(); insignias(); renderEvTienda(); } catch (e) { aviso("Error: " + e.message); } est(); });
+      g.appendChild(b);
+    }
+    var t = document.createElement("h3"); t.textContent = "🛠 Modo creador (sin ranking)"; pan.appendChild(t);
+    var e0 = document.createElement("div"); e0.id = "devEst"; pan.appendChild(e0);
+    sec("Recursos"); var g1 = grid();
+    acc(g1, "+1.000 monedas", function () { tienda.m += 1000; });
+    acc(g1, "+500 galletas", function () { var s = evSt(); s.g = (s.g | 0) + 500; s.tot = (s.tot | 0) + 500; });
+    acc(g1, "Todos los cosméticos", function () { for (var c in COSM) COSM[c].items.forEach(function (it) { tienda.c.own[it.id] = true; }); aviso("Cosméticos desbloqueados"); });
+    acc(g1, "Mejoras al máximo", function () { MEJORAS.forEach(function (m) { tienda.n[m.id] = m.p.length; }); aviso("Mejoras al máximo"); });
+    acc(g1, "Mundos casual", function () { tienda.mm = MUNDOS.length - 1; aviso("Mundos casual desbloqueados"); });
+    acc(g1, "Mundos del evento", function () { for (var i = 1; i < EV_MUNDOS.length; i++) evMu()[EV_MUNDOS[i].id] = 1; aviso("Mundos del evento desbloqueados"); });
+    sec("Partida en curso"); var g2 = grid();
+    var sel = document.createElement("select"); PIEZAS.forEach(function (p) { var o = document.createElement("option"); o.value = p.id; o.textContent = p.nombre + (p.ev ? " (evento)" : ""); sel.appendChild(o); }); g2.appendChild(sel);
+    acc(g2, "Poner esa pieza", function () { window.__eqPieza(sel.value); aviso("Pieza: " + sel.value); });
+    var num = document.createElement("input"); num.type = "number"; num.placeholder = "Altura en m"; num.min = "0"; g2.appendChild(num);
+    acc(g2, "Subir a esa altura", function () { if (estado === "juego" && num.value !== "") window.__eqAlt(parseFloat(num.value)); });
+    acc(g2, "Soltar ya", function () { if (estado === "juego") soltar(); });
+    sec("Evento y misiones"); var g3 = grid();
+    acc(g3, /evento=1/.test(location.search) ? "Quitar evento forzado" : "Forzar evento", function () { location.href = location.pathname + (/evento=1/.test(location.search) ? "" : "?evento=1"); });
+    acc(g3, "Reiniciar misiones evento", function () { evSt().mi = null; aviso("Misiones del evento reiniciadas"); });
+    acc(g3, "Reiniciar progreso evento", function () { if (confirm("¿Borrar galletas, mundos y metas del evento?")) { tienda.ev = { mejor: 0 }; } });
+    sec("Peligro"); var g4 = grid();
+    acc(g4, "Borrar todo el guardado", function () { if (confirm("¿Borrar TODO el progreso de este navegador?")) { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("equilibrio-") === 0 && k !== "equilibrio-dev") localStorage.removeItem(k); }); location.reload(); } }, true);
+    acc(g4, "Salir del modo creador", function () { localStorage.removeItem("equilibrio-dev"); location.reload(); }, true);
+    btn.addEventListener("click", function () { pan.hidden = !pan.hidden; if (!pan.hidden) est(); });
+    document.body.appendChild(btn); document.body.appendChild(pan);
+  }
+  if (devOn()) devMontar();
+
   clic(document.getElementById("btnTiendaEv"), function () { evMsg = ""; renderEvTienda(); mostrar("evshop"); });
   clic(document.getElementById("btnVolverEv"), function () { mostrar("menu"); actualizarMenuTxt(); });
   clic(document.getElementById("btnTiendaFin"), function () { abrirTienda("fin"); });
